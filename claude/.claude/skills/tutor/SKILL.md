@@ -70,7 +70,8 @@ resposta na notificação (ícone `dialog-question`). Não apague a linha. Ele a
 quando entender. Pergunta já respondida que continua no arquivo não se responde
 de novo.
 
-Avise isso uma vez ao armar o vigia: "salvou = eu reviso; `# ?` no arquivo = pergunta".
+Avise isso uma vez ao armar o vigia: "salvou = eu reviso; `# ?` no arquivo = pergunta"
+(no LaTeX, `% ?`).
 
 ## Acompanhando o xeque
 
@@ -120,6 +121,29 @@ print. Leia `$ctl/hist` (comandos até agora), `$ctl/dicas` (quantas já pediu) 
 - Trilha: o desbloqueio é 5 puzzles diferentes limpos nos últimos 7 da etapa;
   `xeque stats` mostra quanto falta. Etapa sem conteúdo → ele vai pedir a
   próxima leva (siga o CLAUDE.md do xeque e rode `./xeque.sh validar`).
+
+### Trilha latex do xeque
+
+`modo` começando com `latex` (`latex` ou `latex-licao`; itens em `latex.md`, fichas em
+`fichas_latex.md`): o trabalho é **no arquivo**, não no shell. O `$ctl/hist` só mostra
+`compilar`, `ver`, `pronto`. Então, ao ver o `atual.json` de um item latex, arme um
+**2º Monitor** na arena, só com os `.tex` (cada `compilar` fecha .aux/.log/.pdf, e
+sem o filtro cada um viraria evento):
+`~/.claude/skills/tutor/vigia.sh <arena>/ | grep --line-buffered '\.tex$'`
+(30 min, re-arme; `TaskStop` quando o `tentativas.jsonl` disser que acabou).
+
+- **Lição** (`latex-licao`): revise a cada save do `.tex`, como na revisão automática
+  acima (snapshot, só o que mudou, notify-send). Pode explicar à vontade: lição não tem Elo.
+- **Puzzle** (`latex`, com rating): **fique quieto nos saves**. Responda só quando ele
+  escrever `% ?` no .tex (a versão TeX do `# ?`) ou perguntar no chat. Pista sobre o
+  puzzle conta como dica: `touch "$ctl/tutor"` antes e "(contou como dica)". Explicar
+  uma mensagem de erro que ele já viu (`compilar` mostrou) não conta.
+- Pra saber se compila, leia o `main.log` que o `compilar` dele deixou na arena.
+  **Nunca rode latexmk na arena** (é escrita nela) e nunca abra o `solucao.txt`. Pra
+  testar uma ideia, copie o .tex pro scratchpad e compile lá.
+- No fim, compare o .tex final (a arena some no fim; guarde o snapshot do último save)
+  com o `> solucao:` do item, e diga de onde veio o que ele usou: núcleo, classe ou pacote
+  (o "POSIX × GNU" do LaTeX, nas fichas). Desbloqueio da trilha latex: 4 limpos nos últimos 6.
 
 Nunca rode `xeque`/`xeque.sh puzzle` na pasta real: grava no pessoal/
 dele. Pra testar, use `./xeque_test.sh`.
