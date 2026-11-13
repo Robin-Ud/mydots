@@ -31,7 +31,7 @@ só um link para cá.
 | `rofi` / `rbw` | lançador e o `rofi-rbw` (senhas do Bitwarden) |
 | `scripts` | executáveis em `~/.local/bin` (abaixo) |
 | `mimeapps` | quem abre cada tipo de arquivo: texto no VS Code, `.md` no Obsidian (o `xdg-open` vê `.md` como texto; use `gio open`) |
-| `wireplumber` | som do note: o perfil da placa segue o jack (com fone → `Headphones`, sem fone → `Speaker`; script Lua em `.local/share/wireplumber`) |
+| `wireplumber` | som do note: o perfil da placa segue o jack (com fone → `Headphones`, sem fone → `Speaker`; script Lua em `.local/share/wireplumber`); as saídas HDMI 2 e 3 (áudio do DisplayPort pela USB-C) ficam escondidas |
 | `comandos` | "KRunner" do Super+Espaço: scripts de `~/.config/comandos` viram itens do launcher, mais busca de arquivos com o `fd` (plugin da noctalia; ver o README de lá) |
 | `claude` | config, comandos e skills do Claude Code |
 | `git` | modelo da mensagem de commit (`commit-template`, a cola do Conventional Commits). Ligar: `git config --global commit.template ~/.config/git/commit-template` |
