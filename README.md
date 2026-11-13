@@ -31,6 +31,7 @@ só um link para cá.
 | `rofi` / `rbw` | lançador e o `rofi-rbw` (senhas do Bitwarden) |
 | `scripts` | executáveis em `~/.local/bin` (abaixo) |
 | `mimeapps` | quem abre cada tipo de arquivo: texto no VS Code, `.md` no Obsidian (o `xdg-open` vê `.md` como texto; use `gio open`) |
+| `wireplumber` | regra do som: o perfil da placa do note com o alto-falante (`Speaker`) vence o de fone (`Headphones`), senão sem perfil salvo o alto-falante some da lista de saídas |
 | `comandos` | "KRunner" do Super+Espaço: scripts de `~/.config/comandos` viram itens do launcher, mais busca de arquivos com o `fd` (plugin da noctalia; ver o README de lá) |
 | `claude` | config, comandos e skills do Claude Code |
 | `git` | modelo da mensagem de commit (`commit-template`, a cola do Conventional Commits). Ligar: `git config --global commit.template ~/.config/git/commit-template` |

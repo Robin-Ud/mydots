@@ -18,7 +18,7 @@ NOCTALIA_REPO="https://github.com/noctalia-dev/noctalia-shell"
 NOCTALIA_COMMIT="125a30d"                # mesma versão do note (2026-10-26)
 NOCTALIA_SRC="$HOME/deving/disposable/noctalia"
 # Pacotes do mydots que vão pro stow
-STOW_PKGS=(niri noctalia fastfetch kitty rofi scripts vscode vim starship bash blesh bk rbw)
+STOW_PKGS=(niri noctalia fastfetch kitty rofi scripts vscode vim starship bash blesh bk rbw wireplumber)
 PENDENTE=()
 
 DRY=""
