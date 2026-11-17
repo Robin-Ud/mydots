@@ -19,12 +19,12 @@ Ativado quando não há argumento `sessao`. Produz 4 arquivos prontos para estud
 **Não crie nada antes de terminar a leitura completa.**
 
 Caminhos a verificar, nesta ordem:
-0. **Índice de fontes já arquivadas:** verifique se existe `<pasta_destino>/.fontes/INDICE.md`. Se existir, leia-o antes de copiar qualquer PDF — a coluna "Caminho original" lista os arquivos já arquivados. Ao encontrar um PDF em `~/Downloads`, compare o caminho completo com essa coluna: se já estiver no índice, **não copie de novo** (o arquivo já está em `.fontes/` com o nome renomeado). Isso evita duplicatas sem impedir o re-scan normal do diretório.
+0. **Índice de fontes já arquivadas:** verifique se existe `<pasta_destino>/.fontes/INDICE.md`. Se existir, leia-o antes de copiar qualquer PDF — a coluna "Caminho original" lista os arquivos já arquivados. Ao encontrar um PDF em `~/downloads`, compare o caminho completo com essa coluna: se já estiver no índice, **não copie de novo** (o arquivo já está em `.fontes/` com o nome renomeado). Isso evita duplicatas sem impedir o re-scan normal do diretório.
 1. Notas do vault: `/home/rud/obsidian/5 facul/5 semestre/` — subpasta da matéria e período
    - `quimica` → `5.0 quimica/`
    - `fisica` → `5.1 fisica do ambiente/`
    - `estatistica` → `5.3 estatica/`
-2. PDFs em `~/Downloads/` — procure com `find ~/Downloads -name "*.pdf" -newer /tmp` ou liste e filtre pelo nome da matéria. Leia com o Read tool (use `pages` para não desperdiçar tokens em PDFs longos — leia em blocos de 10-15 páginas).
+2. PDFs em `~/downloads/` — procure com `find ~/downloads -name "*.pdf" -newer /tmp` ou liste e filtre pelo nome da matéria. Leia com o Read tool (use `pages` para não desperdiçar tokens em PDFs longos — leia em blocos de 10-15 páginas).
 3. Se houver listas de exercícios com gabarito, identifique-as explicitamente — serão a base dos arquivos de exercícios.
 
 

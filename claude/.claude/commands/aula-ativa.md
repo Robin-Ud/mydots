@@ -16,10 +16,10 @@ Dois modos: `criar` e `corrigir`. Leia os argumentos em `$ARGUMENTS` para determ
 
 Se $ARGUMENTS contiver um caminho de PDF explícito, use-o.
 
-Caso contrário, liste os PDFs em `~/Downloads` ordenados por data de modificação (mais recente primeiro):
+Caso contrário, liste os PDFs em `~/downloads` ordenados por data de modificação (mais recente primeiro):
 
 ```bash
-ls -t ~/Downloads/*.pdf 2>/dev/null | head -20
+ls -t ~/downloads/*.pdf 2>/dev/null | head -20
 ```
 
 Mostre a lista numerada ao usuário e pergunte qual usar. Aguarde a resposta antes de continuar.
@@ -95,10 +95,10 @@ cp "<caminho_do_pdf>" "<dir_da_nota>/.fontes/<NN>_aula_<slug_com_underscore>.pdf
 # ex: .fontes/02_aula_higiene_legislacao.pdf
 ```
 
-Pergunte ao usuário: **"Há outros arquivos do professor em ~/Downloads para incluir nessa nota? (apostilas, exercícios, fórmulas)"**
+Pergunte ao usuário: **"Há outros arquivos do professor em ~/downloads para incluir nessa nota? (apostilas, exercícios, fórmulas)"**
 
 Se sim:
-1. Liste `~/Downloads` e mostre ao usuário
+1. Liste `~/downloads` e mostre ao usuário
 2. Aguarde ele identificar quais incluir
 3. Para cada extra, copie para `.fontes/<NN>_extra_<slug_com_underscore>.<ext>` (ex: `04_extra_absorcao_nutrientes_folha.pdf`) e extraia o conteúdo (`pdftotext` para PDFs, Read para imagens)
 4. Use os extras para enriquecer o texto da nota onde o material se encaixar; não é necessário criar seção separada — integre ao fluxo.

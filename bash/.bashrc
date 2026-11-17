@@ -281,9 +281,9 @@ verificar_uptime() {
 }
 
 # hq — abre HQs (PDF, CBR, CBZ) com o YACReader via fzf
-# Busca em ~/Imagens/hqs/ e abre a selecionada
+# Busca em ~/midias/hqs/ e abre a selecionada
 hq() {
-    local pasta="$HOME/Imagens/hqs"
+    local pasta="$HOME/midias/hqs"
 
     if [ ! -d "$pasta" ]; then
         echo "Erro: a pasta $pasta não existe."

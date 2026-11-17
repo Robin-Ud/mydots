@@ -100,7 +100,7 @@ widget_order = [
 
         [desktop_widgets.widget.desktop-widget-0000000000000005.settings]
         background = false
-        image_path = "/home/rud/Imagens/stickers/tux.svg"
+        image_path = "/home/rud/midias/stickers/tux.svg"
         opacity = 1.0
 
     [desktop_widgets.widget.desktop-widget-0000000000000007]
@@ -116,7 +116,7 @@ widget_order = [
 
         [desktop_widgets.widget.desktop-widget-0000000000000007.settings]
         background = false
-        image_path = "/home/rud/Imagens/stickers/fedora.webp"
+        image_path = "/home/rud/midias/stickers/fedora.webp"
         opacity = 1.0
 
     [desktop_widgets.widget.desktop-widget-0000000000000009]
@@ -132,7 +132,7 @@ widget_order = [
 
         [desktop_widgets.widget.desktop-widget-0000000000000009.settings]
         background = false
-        image_path = "/home/rud/Imagens/stickers/niri.svg"
+        image_path = "/home/rud/midias/stickers/niri.svg"
         opacity = 1.0
 
     [desktop_widgets.widget.desktop-widget-000000000000000a]
@@ -148,7 +148,7 @@ widget_order = [
 
         [desktop_widgets.widget.desktop-widget-000000000000000a.settings]
         background = false
-        image_path = "/home/rud/Imagens/stickers/rust-orange.svg"
+        image_path = "/home/rud/midias/stickers/rust-orange.svg"
         opacity = 1.0
 
 [dock]
@@ -291,7 +291,7 @@ source = "wallpaper"
 wallpaper_scheme = "faithful"
 
 [wallpaper]
-directory = "/home/rud/Imagens/wallpapers"
+directory = "/home/rud/midias/wallpapers"
 edge_smoothness = 0.47999998927116394
 transition_on_startup = true
 
@@ -300,7 +300,7 @@ transition_on_startup = true
     interval_seconds = 600
 
     [wallpaper.default]
-    path = "/home/rud/Imagens/wallpapers/dji_fly_20260607_114848_0132_1780844278359_photo_beautify.jpg"
+    path = "/home/rud/midias/wallpapers/dji_fly_20260607_114848_0132_1780844278359_photo_beautify.jpg"
 
 
 

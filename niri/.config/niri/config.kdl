@@ -127,7 +127,7 @@ spawn-at-startup "hypridle" "-c" "/home/rud/.config/niri/hypridle.conf"  // Escu
 // SEM prefer-no-csd de propósito: as alças de resize pela borda (resize_on_border
 // do Hyprland) vêm da decoração do próprio app; com ele ligado elas somem.
 // Super+botão direito arrastando redimensiona em qualquer janela.
-screenshot-path "~/Imagens/Prints/%Y-%m-%d-%H%M%S_niri.png"
+screenshot-path "~/midias/prints/%Y-%m-%d-%H%M%S_niri.png"
 
 hotkey-overlay {
     skip-at-startup
@@ -350,9 +350,9 @@ binds {
 
     // Prints (mesmos do Hyprland) + o seletor nativo do niri no Super+Print
     Print hotkey-overlay-title="Print da tela em foco → área de transferência" { spawn-sh "grim -o $(niri msg -j focused-output | jq -r .name) - | wl-copy"; }
-    Ctrl+Print hotkey-overlay-title="Print da tela em foco → ~/Imagens/Prints" { spawn-sh "grim -o $(niri msg -j focused-output | jq -r .name) ~/Imagens/Prints/$(date +'%Y-%m-%d-%H%M%S_niri.png')"; }
+    Ctrl+Print hotkey-overlay-title="Print da tela em foco → ~/midias/prints" { spawn-sh "grim -o $(niri msg -j focused-output | jq -r .name) ~/midias/prints/$(date +'%Y-%m-%d-%H%M%S_niri.png')"; }
     Shift+Print hotkey-overlay-title="Print de área → área de transferência" { spawn-sh "grim -g \"$(slurp)\" - | wl-copy"; }
-    Ctrl+Shift+Print hotkey-overlay-title="Print de área → ~/Imagens" { spawn-sh "grim -g \"$(slurp)\" ~/Imagens/$(date +'%Y-%m-%d-%H%M%S_niri.png')"; }
+    Ctrl+Shift+Print hotkey-overlay-title="Print de área → ~/midias/prints" { spawn-sh "grim -g \"$(slurp)\" ~/midias/prints/$(date +'%Y-%m-%d-%H%M%S_niri.png')"; }
     Mod+Print hotkey-overlay-title="Seletor de print do niri" { screenshot; }
 
     // Áudio e brilho pela Noctalia (mostra o OSD)
