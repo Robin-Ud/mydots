@@ -108,6 +108,8 @@ git checkout morto -- nvim hypr   # traz de volta só o que quiser
   `aba -n [NOME]` abre aba nova na pasta atual. `aba -x` fecha a aba atual; com
   alvos, fecha outras da mesma janela: número da barra ou glob no título, entre
   aspas pro bash não expandir (`aba -x 'teste*' 3`). A atual, se entrar, fecha por último.
+  `aba -s A [B]` troca as abas A e B de lugar (sem B, A com a atual); o foco fica
+  onde estava. Pra só empurrar a atual, Ctrl+Shift+. e Ctrl+Shift+, (padrão do kitty).
 
 ## Sistema (`sistema/`)
 

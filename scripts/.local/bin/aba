@@ -4,6 +4,7 @@
 #      aba -n [NOME...]  abre aba nova na pasta atual (com nome, se der)
 #      aba -x [ALVO...]  fecha a aba atual, ou as abas ALVO: número da barra ou
 #                        glob no título (entre aspas: aba -x 'teste*' 3)
+#      aba -s A [B]      troca as abas A e B de lugar (sem B: A com a atual)
 #      aba N NOME...     renomeia a aba N (o número que aparece na barra)
 #      aba [N]           volta ao título automático
 #      aba -- NOME...    NOME começa com número (ex.: aba -- 2026 notas)
@@ -51,6 +52,51 @@ for t in escolhidas:
     titulo, tid = t["title"], t["id"]
     print(f"fechando {abas.index(t) + 1}: {titulo}", flush=True)
     subprocess.run(["kitty", "@", "close-tab", "--match", f"id:{tid}"], check=True)
+' "$KITTY_WINDOW_ID" "$@"
+    exit
+fi
+
+if [[ "${1:-}" == -s ]]; then
+    shift
+    # O kitty não reordena aba por comando remoto: só move a aba ATIVA um passo
+    # (move_tab_forward/backward). Então foca cada uma, empurra até o lugar e
+    # devolve o foco à aba onde eu estava. Aba identificada por id, não por
+    # index:, que casaria com abas de outras janelas (OS windows) do kitty.
+    uso='uso: aba -s A [B]   (números da barra; sem B, troca A com a aba atual)'
+    [[ $# -ge 1 && $# -le 2 ]] || { echo "$uso" >&2; exit 1; }
+    for a; do [[ $a =~ ^[0-9]+$ ]] || { echo "$uso" >&2; exit 1; }; done
+    kitty @ ls | python3 -I -c '
+import json, subprocess, sys
+eu, alvos = int(sys.argv[1]), sys.argv[2:]
+for osw in json.load(sys.stdin):
+    abas = osw["tabs"]
+    atual = next((t for t in abas if any(w["id"] == eu for w in t["windows"])), None)
+    if atual:
+        break
+else:
+    sys.exit("aba: não achei a aba atual no kitty @ ls")
+pos = [int(a) - 1 for a in alvos] + ([abas.index(atual)] if len(alvos) == 1 else [])
+for p in pos:
+    if not 0 <= p < len(abas):
+        sys.exit(f"aba: não tem aba {p + 1} nesta janela")
+i, j = sorted(pos)
+if i == j:
+    sys.exit()
+def kitty(*args):
+    subprocess.run(["kitty", "@", *args], check=True)
+def foca(tab):
+    tid = tab["id"]
+    kitty("focus-tab", "--match", f"id:{tid}")
+def empurra(tab, passos, acao):
+    foca(tab)
+    for _ in range(passos):
+        kitty("action", acao)
+# i vai pra j (as do meio recuam uma), depois a antiga j, agora em j-1, vai pra i
+empurra(abas[i], j - i, "move_tab_forward")
+empurra(abas[j], j - 1 - i, "move_tab_backward")
+foca(atual)
+a, b = abas[i]["title"], abas[j]["title"]
+print(f"trocadas {i + 1}: {a}  <->  {j + 1}: {b}")
 ' "$KITTY_WINDOW_ID" "$@"
     exit
 fi
