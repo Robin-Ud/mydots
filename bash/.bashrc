@@ -132,6 +132,52 @@ alias ..='cd ..'                                 # sobe um diretório
 # 3. FUNÇÕES
 # ===========================================================
 
+# cd + resumo da pasta nova: cabeçalho com o nome, as 10 entradas mais
+# recentes (pastas primeiro, com "/" no fim e em azul negrito; link em ciano;
+# executável em verde) e "... +N" se houver mais. Ocultos não entram.
+# Só enfeita quando a saída é terminal; em pipe/script sai texto puro.
+cd() {
+    builtin cd "$@" || return
+    [[ -t 1 ]] || return 0
+
+    local max=10 nome e
+    local -a todos=() linhas=() cores=()
+    mapfile -t todos < <(ls -tL --group-directories-first 2>/dev/null)
+
+    local total=${#todos[@]}
+    local pasta=${PWD##*/}
+    [[ -z $pasta ]] && pasta=/
+    local largura=${#pasta}
+
+    for e in "${todos[@]:0:max}"; do
+        if [[ -L $e && ! -e $e ]]; then nome="$e@"; cor='31'      # link quebrado
+        elif [[ -L $e ]];          then nome="$e@"; cor='36'      # link
+        elif [[ -d $e ]];          then nome="$e/"; cor='1;34'    # pasta
+        elif [[ -x $e ]];          then nome="$e*"; cor='32'      # executável
+        else                            nome="$e";  cor=''        # arquivo
+        fi
+        linhas+=("$nome"); cores+=("$cor")
+        (( ${#nome} > largura )) && largura=${#nome}
+    done
+
+    local tracos
+    printf -v tracos '%*s' "$largura" ''
+    tracos=${tracos// /-}
+
+    printf '%s\n%s\n%s\n' "$tracos" "$pasta" "$tracos"
+    local i
+    for i in "${!linhas[@]}"; do
+        if [[ -n ${cores[i]} ]]; then
+            printf '\e[%sm%s\e[0m\n' "${cores[i]}" "${linhas[i]}"
+        else
+            printf '%s\n' "${linhas[i]}"
+        fi
+    done
+    (( total > max )) && printf '... +%d\n' $((total - max))
+    printf '%s\n' "$tracos"
+}
+
+
 # rm — vai para a lixeira em vez de destruir. Desfaz com `trash-restore`.
 # As flags do rm (-r, -f, -rf, -i) sao ACEITAS E IGNORADAS de proposito: o
 # hábito de digitar `rm -rf` nao pode furar a rede de protecao.
