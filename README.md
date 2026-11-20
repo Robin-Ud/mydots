@@ -22,7 +22,7 @@ só um link para cá.
 | `noctalia` | barra, launcher, notificações, tela de bloqueio e agente de senha (polkit) |
 | `kitty` | terminal |
 | `vscode` | `settings.json`, `keybindings.json` e `extensions.txt` do VS Code (abaixo) |
-| `vim` | `.vimrc` do `vi`, pras edições rápidas, e o plugin de tabela em `.vim/pack` |
+| `vim` | `.vimrc` do `vi`, pras edições rápidas, o plugin de tabela em `.vim/pack` e o markdown semi-renderizado em `.vim/after` |
 | `tmux` | abas no TTY puro (modo viagem, ver `viagem` abaixo): `Alt+t` aba nova, `Alt+1..9` e `Alt+j`/`Alt+ç` trocam, `Alt+v` divide lado a lado (`Alt+o` alterna, `Alt+z` amplia); visual hacker verde no preto (8 cores do TTY), barra com carga, bateria e hora (`barra.sh`) |
 | `bash` | `.bashrc` comentado; os scripts que ele chama ficam em `~/.config/bash/` (logo pokémon, `settempcom.sh`, grifos do Zotero) junto com os testes |
 | `blesh` | config do [ble.sh](https://github.com/akinomyoga/ble.sh) (autossugestão e realce no bash) |
@@ -98,6 +98,11 @@ rápida vão no `vi` (`$EDITOR`). O nvim foi aposentado em nov/2026.
   backlinks no `:copen` (via `zk list --link-to`) e `[[` + `Tab` completa nome de
   nota. `:find nome` abre qualquer nota do vault. Pensado pro modo viagem (TTY),
   junto com `zk newday`, `zk newfacul` e `zk edit -i`.
+- **Markdown semi-renderizado:** `vim/.vim/after/syntax/markdown.vim` esconde as
+  marcações (`#`, `**`, `[[ ]]`, crases, `(url)`, `- ` de lista vira `•`, `- [x]` vira
+  `✓`, `---` vira régua) e só mostra cru na linha do cursor, como o live preview do
+  Obsidian. Vale pra qualquer `.md`; `:set cole=0` volta tudo cru. Limite do vim: a
+  quebra de linha conta o texto cru, então linha com link comprido quebra antes da hora.
 - **Extensões:** `xargs -n1 code --install-extension < vscode/.config/Code/User/extensions.txt`;
   depois de instalar/remover alguma, `code --list-extensions > vscode/.config/Code/User/extensions.txt`.
 - **Máquina nova:** crie `~/.config/Code/User` antes do `stow vscode` (o `SetNiri.sh`
