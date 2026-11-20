@@ -113,6 +113,7 @@ git checkout morto -- nvim hypr   # traz de volta só o que quiser
   aspas pro bash não expandir (`aba -x 'teste*' 3`). A atual, se entrar, fecha por último.
   `aba -s A [B]` troca as abas A e B de lugar (sem B, A com a atual); o foco fica
   onde estava. Pra só empurrar a atual, Ctrl+Shift+. e Ctrl+Shift+, (padrão do kitty).
+  Dentro do tmux (modo viagem) faz tudo isso com as abas do tmux. Teste: `bash aba_test.sh`.
 - `viagem`: modo TTY puro pra economizar bateria (abaixo). Teste: `bash viagem_test.sh`.
 
 ### Modo viagem (TTY)

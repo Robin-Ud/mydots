@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# aba — renomeia uma aba do kitty (por padrão, a aba onde você está) ou abre outra.
+# aba — renomeia uma aba do kitty ou do tmux (por padrão, a aba onde você está) ou abre outra.
 # Uso: aba NOME...       ex.: aba servidor     aba notas da prova
 #      aba -n [NOME...]  abre aba nova na pasta atual (com nome, se der)
 #      aba -x [ALVO...]  fecha a aba atual, ou as abas ALVO: número da barra ou
@@ -9,8 +9,86 @@
 #      aba [N]           volta ao título automático
 #      aba -- NOME...    NOME começa com número (ex.: aba -- 2026 notas)
 # Atalho equivalente (com prompt): Super+Shift+R. Ver niri/aba.py.
+# Dentro do tmux (modo viagem) faz o mesmo com as janelas do tmux.
 set -euo pipefail
-[[ -n "${KITTY_WINDOW_ID:-}" ]] || { echo "aba: não estou num kitty" >&2; exit 1; }
+
+# tmux: as abas são as janelas da sessão, numeradas como na barra (base-index
+# 1). Vem antes do kitty porque o tmux aberto dentro do kitty herda o
+# KITTY_WINDOW_ID, mas a aba que você vê é a do tmux.
+if [[ -n "${TMUX:-}" && -n "${TMUX_PANE:-}" ]]; then
+    sess=$(tmux display -p -t "$TMUX_PANE" '#{session_id}')
+    eu=$(tmux display -p -t "$TMUX_PANE" '#{window_id}')
+    existe() {
+        tmux list-windows -t "$sess" -F '#{window_index}' | grep -qx "$1" \
+            || { echo "aba: não tem aba $1 nesta sessão" >&2; exit 1; }
+    }
+    case "${1:-}" in
+    -n)
+        shift
+        exec tmux new-window -t "$sess:" -c "$PWD" ${1:+-n "$*"}
+        ;;
+    -x)
+        shift
+        # alvo = número da barra ou glob no nome; a atual fecha por último,
+        # porque depois dela o script morre junto
+        escolhidas=() erro=0
+        (( $# )) || escolhidas=("$eu")
+        for a; do
+            achou=0
+            while IFS=$'\t' read -r i id nome; do
+                if [[ $a =~ ^[0-9]+$ ]]; then [[ $i == "$a" ]] || continue
+                else [[ $nome == $a ]] || continue
+                fi
+                achou=1
+                [[ " ${escolhidas[*]} " == *" $id "* ]] || escolhidas+=("$id")
+            done < <(tmux list-windows -t "$sess" -F $'#{window_index}\t#{window_id}\t#{window_name}')
+            (( achou )) || { echo "aba: nada bate com '$a'" >&2; erro=1; }
+        done
+        (( ${#escolhidas[@]} )) || exit "$erro"
+        atual=0
+        for id in "${escolhidas[@]}"; do [[ $id == "$eu" ]] && atual=1 || {
+            echo "fechando $(tmux display -p -t "$id" '#{window_index}: #{window_name}')"
+            tmux kill-window -t "$id"; }
+        done
+        if (( atual )); then
+            echo "fechando $(tmux display -p -t "$eu" '#{window_index}: #{window_name}')"
+            tmux kill-window -t "$eu"
+        fi
+        exit "$erro"
+        ;;
+    -s)
+        shift
+        uso='uso: aba -s A [B]   (números da barra; sem B, troca A com a aba atual)'
+        [[ $# -ge 1 && $# -le 2 ]] || { echo "$uso" >&2; exit 1; }
+        for a; do [[ $a =~ ^[0-9]+$ ]] || { echo "$uso" >&2; exit 1; }; done
+        a=$1 b=${2:-$(tmux display -p -t "$TMUX_PANE" '#{window_index}')}
+        existe "$a"; existe "$b"
+        [[ $a == "$b" ]] && exit 0
+        # o foco volta pra aba que estava ativa, mesmo que ela tenha mudado de
+        # lugar (o -d do swap-window só segura o foco se ela for a origem)
+        ativa=$(tmux display -p -t "$sess:" '#{window_id}')
+        tmux swap-window -d -s "$sess:$a" -t "$sess:$b"
+        tmux select-window -t "$ativa"
+        echo "trocadas $a: $(tmux display -p -t "$sess:$a" '#W')  <->  $b: $(tmux display -p -t "$sess:$b" '#W')"
+        exit
+        ;;
+    esac
+    alvo=$eu
+    if [[ "${1:-}" == -- ]]; then
+        shift
+    elif [[ "${1:-}" =~ ^[1-9][0-9]*$ ]]; then
+        existe "$1"
+        alvo="$sess:$1"
+        shift
+    fi
+    if (( $# )); then
+        exec tmux rename-window -t "$alvo" -- "$*"
+    fi
+    # sem nome: volta o nome automático (o rename desliga o automatic-rename)
+    exec tmux set-option -w -t "$alvo" automatic-rename on
+fi
+
+[[ -n "${KITTY_WINDOW_ID:-}" ]] || { echo "aba: não estou num kitty nem no tmux" >&2; exit 1; }
 
 if [[ "${1:-}" == -n ]]; then
     shift
