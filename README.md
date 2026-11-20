@@ -23,6 +23,7 @@ só um link para cá.
 | `kitty` | terminal |
 | `vscode` | `settings.json`, `keybindings.json` e `extensions.txt` do VS Code (abaixo) |
 | `vim` | `.vimrc` do `vi`, pras edições rápidas |
+| `tmux` | abas no TTY puro (modo viagem, ver `viagem` abaixo): `Alt+t` aba nova, `Alt+1..9` e `Alt+j`/`Alt+ç` trocam; bateria e hora na barra |
 | `bash` | `.bashrc` comentado; os scripts que ele chama ficam em `~/.config/bash/` (logo pokémon, `settempcom.sh`, grifos do Zotero) junto com os testes |
 | `blesh` | config do [ble.sh](https://github.com/akinomyoga/ble.sh) (autossugestão e realce no bash) |
 | `starship` | prompt |

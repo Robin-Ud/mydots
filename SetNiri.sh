@@ -18,7 +18,7 @@ NOCTALIA_REPO="https://github.com/noctalia-dev/noctalia-shell"
 NOCTALIA_COMMIT="125a30d"                # mesma versão do note (2026-10-26)
 NOCTALIA_SRC="$HOME/deving/disposable/noctalia"
 # Pacotes do mydots que vão pro stow
-STOW_PKGS=(niri noctalia fastfetch kitty rofi scripts vscode vim starship bash blesh bk rbw wireplumber)
+STOW_PKGS=(niri noctalia fastfetch kitty rofi scripts vscode vim tmux starship bash blesh bk rbw wireplumber)
 PENDENTE=()
 
 DRY=""
@@ -51,7 +51,7 @@ pacotes() {
     diz "Pacotes do Fedora (niri, apps dos binds, deps de compilação da Noctalia)"
     run sudo dnf install -y \
         niri xwayland-satellite kitty firefox rofi grim slurp wl-clipboard wl-mirror \
-        jq brightnessctl hypridle libnotify stow git python3-pip \
+        jq brightnessctl hypridle libnotify stow git python3-pip tmux \
         meson gcc-c++ just \
         wayland-devel wayland-protocols-devel libEGL-devel mesa-libGLES-devel \
         freetype-devel fontconfig-devel cairo-devel pango-devel harfbuzz-devel \
