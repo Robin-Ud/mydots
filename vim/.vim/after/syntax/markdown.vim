@@ -41,6 +41,15 @@ syn region markdownLink start="(" end=")" keepend contained conceal
 syn match mdRegua /\%>1l^\(-\{3,}\|\*\{3,}\)\s*$/ contains=mdReguaTraco
 syn match mdReguaTraco /[-*]/ contained conceal cchar=─
 
+" Tabelas: | vira │, a linha |---|---| vira ─────, cabeçalho em negrito.
+" O alinhamento das colunas (espaço virtual, sem mexer no arquivo) é feito
+" em after/ftplugin/markdown.vim.
+syn match mdTabLinha /^\s*|.*$/ contains=mdTabBarra,mdWiki,markdownBold,markdownItalic,markdownCode,markdownLinkText
+syn match mdTabCab /^\s*|.*\ze\n\s*|\s*:\=-\{3,}/ contains=mdTabBarra,mdWiki,markdownBold,markdownItalic,markdownCode,markdownLinkText
+syn match mdTabBarra /\\\@<!|/ contained conceal cchar=│
+syn match mdTabSep /^\s*|\s*:\=-\{3,}[-:|+ ]*$/ contains=mdTabSepC
+syn match mdTabSepC /[-:|+ ]/ contained conceal cchar=─
+
 hi def mdTit1 cterm=bold,underline ctermfg=green gui=bold,underline guifg=#3fb950
 hi def mdTit2 cterm=bold ctermfg=green gui=bold guifg=#3fb950
 hi def mdTit3 cterm=bold ctermfg=cyan gui=bold guifg=#39c5cf
@@ -48,4 +57,5 @@ hi def mdTit4 ctermfg=cyan guifg=#39c5cf
 hi def mdWiki cterm=underline ctermfg=cyan gui=underline guifg=#39c5cf
 hi def link mdFeito Comment
 hi def link mdRegua Comment
+hi def mdTabCab cterm=bold gui=bold
 hi Conceal ctermbg=NONE ctermfg=green guibg=NONE guifg=#3fb950
