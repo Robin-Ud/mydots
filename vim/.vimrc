@@ -22,6 +22,12 @@ noremap k j
 noremap l k
 noremap ç l
 
+" Splits (:vsp / :sp) no mesmo jklç: Ctrl+w e a direção; Ctrl+w w alterna
+nnoremap <C-w>j <C-w>h
+nnoremap <C-w>k <C-w>j
+nnoremap <C-w>l <C-w>k
+nnoremap <C-w>ç <C-w>l
+
 " h / H: linha nova embaixo / em cima sem sair do modo normal
 nnoremap h m`o<Esc>``
 nnoremap H m`O<Esc>``

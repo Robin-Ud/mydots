@@ -77,6 +77,8 @@ rápida vão no `vi` (`$EDITOR`). O nvim foi aposentado em nov/2026.
 - **Mesmos dedos nos dois:** movimento em `jklç`, `h`/`H` abre linha embaixo/em
   cima sem sair do modo normal, `Espaço+w` salva. No VS Code isso vem da extensão
   Vim; `Alt+M` salva e roda o arquivo com o `tcd` no terminal integrado.
+- **Split no vi:** `:vsp arquivo` (lado a lado) ou `:sp arquivo`; `Ctrl+w` e
+  `jklç` vai pra janela daquele lado, `Ctrl+w w` alterna.
 - **Clipboard:** nenhum vim do Fedora tem `+clipboard`, então o `.vimrc` faz por
   `wl-copy`/`wl-paste`: `y` vai pro clipboard e `p` cola o último Ctrl+C de outro
   app (se não teve Ctrl+C novo, cola o registro normal e o `ddp` segue valendo).
