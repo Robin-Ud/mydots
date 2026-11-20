@@ -23,7 +23,7 @@ só um link para cá.
 | `kitty` | terminal |
 | `vscode` | `settings.json`, `keybindings.json` e `extensions.txt` do VS Code (abaixo) |
 | `vim` | `.vimrc` do `vi`, pras edições rápidas |
-| `tmux` | abas no TTY puro (modo viagem, ver `viagem` abaixo): `Alt+t` aba nova, `Alt+1..9` e `Alt+j`/`Alt+ç` trocam, `Alt+v` divide lado a lado (`Alt+o` alterna, `Alt+z` amplia); bateria e hora na barra |
+| `tmux` | abas no TTY puro (modo viagem, ver `viagem` abaixo): `Alt+t` aba nova, `Alt+1..9` e `Alt+j`/`Alt+ç` trocam, `Alt+v` divide lado a lado (`Alt+o` alterna, `Alt+z` amplia); visual hacker verde no preto (8 cores do TTY), barra com carga, bateria e hora (`barra.sh`) |
 | `bash` | `.bashrc` comentado; os scripts que ele chama ficam em `~/.config/bash/` (logo pokémon, `settempcom.sh`, grifos do Zotero) junto com os testes |
 | `blesh` | config do [ble.sh](https://github.com/akinomyoga/ble.sh) (autossugestão e realce no bash) |
 | `starship` | prompt |
