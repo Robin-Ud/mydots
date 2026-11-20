@@ -9,6 +9,7 @@
 #   viagem         entra no modo viagem de qualquer lugar (terminal do niri ou
 #                  TTY); pergunta antes se o niri tem janela aberta
 #   viagem volta   religa a tela de login (fecha o tmux do modo viagem)
+#   viagem login   o que a sessão "Viagem (TTY)" da tela de login roda
 #   viagem console o que o serviço roda no tty3: fonte grande, brilho baixo,
 #                  tmux; ao sair do shell, volta pra tela de login
 
@@ -50,6 +51,13 @@ entra() {
     systemctl start --no-block "$SERVICO"
 }
 
+# Na tela de login não há niri pra perguntar nada: só pede o serviço. O sleep
+# segura a sessão até o gdm cair, senão a tela de login pisca de volta antes.
+login() {
+    systemctl start --no-block "$SERVICO"
+    exec sleep 60
+}
+
 # A tela de login lembra a última sessão escolhida; sem isto, o próximo
 # login cairia de novo no modo viagem sem você pedir.
 desmarca_sessao() {
@@ -75,6 +83,7 @@ console() {
 case "${1:-}" in
     "")       entra ;;
     volta)    volta ;;
+    login)    login ;;
     console)  console ;;
     *)        echo "uso: viagem [volta]" >&2; exit 2 ;;
 esac

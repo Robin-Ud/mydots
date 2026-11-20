@@ -11,7 +11,7 @@ EU=$(id -un)
 
 mkdir -p "$TMP/bin" "$TMP/run"
 touch "$TMP/run/niri.wayland-1.123.sock"
-for c in setfont brightnessctl tmux bash; do
+for c in setfont brightnessctl tmux bash sleep; do
     printf '#!/bin/sh\necho "%s $*" >> "$LOG"\n' "$c" > "$TMP/bin/$c"
 done
 cat > "$TMP/bin/systemctl" <<'X'
@@ -71,6 +71,16 @@ confere "já no modo viagem não faz nada" "systemctl is-active --quiet viagem@$
 
 roda 0 1 "" volta
 confere "volta religa o gdm" "systemctl start --no-block gdm.service"
+
+roda 0 1 "" login
+confere "login pede o serviço e segura a sessão" "systemctl start --no-block viagem@$EU.service
+sleep 60"
+
+# O gdm embrulha o Exec em "..." antes de repassar: aspa dupla nele quebra a sessão.
+DESKTOP="$AQUI/../../../sistema/viagem.desktop"
+if grep '^Exec=' "$DESKTOP" | grep -q '"'; then
+    echo "FALHA Exec do viagem.desktop tem aspa dupla"; FALHAS=$((FALHAS+1))
+else echo "ok   Exec do viagem.desktop sem aspa dupla"; fi
 
 roda 0 1 "" console
 confere "console: fonte, brilho, tmux, shell e volta" "setfont -d eurlatgr

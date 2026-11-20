@@ -2,7 +2,10 @@
 Name=Viagem (TTY)
 Comment=TTY puro com tmux, sem tela gráfica, pra economizar bateria
 # Não abre compositor: só pede o viagem@ ao systemd, que derruba o gdm e
-# assume o tty3. O sleep segura a sessão até o gdm cair, senão a tela de
-# login pisca de volta antes.
-Exec=/bin/sh -c "systemctl start --no-block viagem@\\$(id -un).service; exec sleep 60"
+# assume o tty3 (ver `viagem login`).
+# Sem aspas duplas no Exec: o gdm embrulha ele em "..." e repassa ao
+# gdm-wayland-session, então uma aspa dupla aqui parte o comando em vários
+# argumentos e a sessão nem abre ("takes one argument (the session)").
+# Caminho absoluto porque o PATH da tela de login não tem o ~/.local/bin.
+Exec=/home/rud/.local/bin/viagem login
 Type=Application
