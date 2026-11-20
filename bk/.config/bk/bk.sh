@@ -31,6 +31,12 @@ _bk_flags() {
     grep "^$1"$'\t' "$_BK_FILE" 2>/dev/null | head -n 1 | cut -f3
 }
 
+# Define o atalho do bookmark -x: `nome` faz cd, `nome cld` abre o claude
+# lá, `nome cmd...` roda cmd com a pasta como último argumento.
+_bk_atalho() {
+    eval "$1() { if [ \$# -eq 0 ]; then cd \"\$$1\"; elif [ \"\$1\" = cld ]; then cd \"\$$1\" && claude; else \"\$@\" \"\$$1\"; fi; }"
+}
+
 _bk_init() {
     mkdir -p "$(dirname "$_BK_FILE")"
     [[ -f "$_BK_FILE" ]] || touch "$_BK_FILE"
@@ -59,7 +65,7 @@ _bk_load() {
         unalias "$name" 2>/dev/null
         export "${name}=${bkpath}"
         if [[ "$flags" == *x* ]]; then
-            eval "${name}() { if [ \$# -eq 0 ]; then cd \"\$${name}\"; elif [ \"\$1\" = cld ]; then cd \"\$${name}\" && claude; else \"\$@\" \"\$${name}\"; fi; }"
+            _bk_atalho "$name"
         fi
     done < "$_BK_FILE"
 }
@@ -133,7 +139,7 @@ bk() {
 
     export "${name}=${bkpath}"
     if (( dangerous )); then
-        eval "${name}() { if [ \$# -eq 0 ]; then cd \"\$${name}\"; elif [ \"\$1\" = cld ]; then cd \"\$${name}\" && claude; else \"\$@\" \"\$${name}\"; fi; }"
+        _bk_atalho "$name"
     elif [[ "$old_flags" == *x* ]]; then
         # era -x e virou só variável: tira o atalho que o bk tinha gerado.
         # Sem essa condição, `bk settela` apagava a função settela do usuário.
@@ -193,7 +199,7 @@ _bks_verify() {
                     printf '%s\t%s\t%s\n' "$new_name" "$bkpath" "$flags" >> "$_BK_FILE"
                     unset "$name"; unset -f "$name" 2>/dev/null
                     export "${new_name}=${bkpath}"
-                    eval "${new_name}() { if [ \$# -eq 0 ]; then cd \"\$${new_name}\"; elif [ \"\$1\" = cld ]; then cd \"\$${new_name}\" && claude; else \"\$@\" \"\$${new_name}\"; fi; }"
+                    _bk_atalho "$new_name"
                     echo "      Renomeado: $name → $new_name"
                 fi
                 ;;
