@@ -92,6 +92,8 @@ espera "unbk tira o link" \
     'mkdir "c d"; cd "c d"; bk aa >/dev/null; unbk aa >/dev/null; ls -A "$_BK_LINKS" | wc -l' '0'
 espera "bk em pasta sem espaço tira o link antigo" \
     'mkdir "c d"; cd "c d"; bk aa >/dev/null; cd ..; bk aa >/dev/null; echo "$aa $(ls -A "$_BK_LINKS" | wc -l)"' "$TMP/pasta 0"
+espera "bk de dentro do link salva o caminho real" \
+    'mkdir "c d"; cd "c d"; bk aa >/dev/null; cd $aa; bk aa >/dev/null; bk bb >/dev/null; cd /; cd $aa && cd $bb && pwd -P' "$ESP"
 espera "bks verify aponta pasta que sumiu" \
     'mkdir "c d"; cd "c d"; bk aa >/dev/null; cd ..; rmdir "c d"; bks verify | grep -c "não existe mais"' '1'
 echo

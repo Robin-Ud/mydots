@@ -152,6 +152,10 @@ bk() {
 
     local bkpath flags_val=""
     bkpath="$(pwd)"
+    # depois de `cd $nome` o pwd é o link do bk, não a pasta. Gravar o link
+    # deixava o bookmark apontando pra si mesmo, e o _bk_tira_link logo
+    # abaixo apagava o link: bookmark morto.
+    case "$bkpath" in "$_BK_LINKS"/*) bkpath="$(pwd -P)" ;; esac
     (( dangerous )) && flags_val="x"
 
     _bk_init
