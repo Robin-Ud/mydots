@@ -59,3 +59,4 @@ hi def link mdFeito Comment
 hi def link mdRegua Comment
 hi def mdTabCab cterm=bold gui=bold
 hi Conceal ctermbg=NONE ctermfg=green guibg=NONE guifg=#3fb950
+hi Folded ctermbg=NONE ctermfg=green cterm=NONE guibg=NONE guifg=#3fb950 gui=NONE

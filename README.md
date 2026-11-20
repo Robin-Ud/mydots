@@ -103,9 +103,12 @@ rápida vão no `vi` (`$EDITOR`). O nvim foi aposentado em nov/2026.
   `✓`, `---` vira régua) e só mostra cru na linha do cursor, como o live preview do
   Obsidian. Vale pra qualquer `.md`; `:set cole=0` volta tudo cru. Limite do vim: a
   quebra de linha conta o texto cru, então linha com link comprido quebra antes da hora.
-  Tabelas: `|` vira `│`, a linha `|---|` vira régua, cabeçalho em negrito, e o
-  `after/ftplugin/markdown.vim` alinha as colunas com espaço virtual (text property
-  do vim 9): o arquivo não muda, então `|---|---|` torto continua torto no disco.
+  Tabelas: o `after/ftplugin/markdown.vim` dobra a tabela crua (fold) e desenha no
+  lugar dela uma tabela pronta em texto virtual (text property do vim 9), com
+  colunas que cabem na janela e células quebrando linha dentro da coluna. Cursor
+  entrou na tabela, ela abre crua (com `│` no lugar de `|`) pra editar; saiu,
+  volta a ser desenhada. O arquivo não muda. Esconder marcação não serve pra
+  tabela larga porque o vim quebra linha contando o texto cru.
 - **Extensões:** `xargs -n1 code --install-extension < vscode/.config/Code/User/extensions.txt`;
   depois de instalar/remover alguma, `code --list-extensions > vscode/.config/Code/User/extensions.txt`.
 - **Máquina nova:** crie `~/.config/Code/User` antes do `stow vscode` (o `SetNiri.sh`
