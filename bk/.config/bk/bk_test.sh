@@ -9,9 +9,10 @@ falhas=0
 ok()   { echo "  ok  $1"; }
 erro() { echo "  ERRO $1"; falhas=$((falhas + 1)); }
 
-# roda o trecho num shell novo com o bk carregado; cada caso começa sem bookmark
+# roda o trecho num shell novo com o bk carregado; cada caso começa sem
+# bookmark e com a pasta vazia
 caso() {
-    rm -rf "$TMP/data"; mkdir -p "$TMP/data" "$TMP/pasta"
+    rm -rf "$TMP/data" "$TMP/pasta"; mkdir -p "$TMP/data" "$TMP/pasta"
     ( cd "$TMP/pasta" && XDG_DATA_HOME="$TMP/data" bash --norc --noprofile -c \
         "source '$DIR/bk.sh'; $1" 2>&1 )
 }
@@ -68,6 +69,31 @@ for v in PATH HOME IFS PS1; do
 done
 espera "bookmark já carregado continua atualizável" \
     'bk aa >/dev/null; source "'"$DIR"'/bk.sh"; bk aa' "Atualizado: \$aa → $TMP/pasta"
+
+echo "pasta com espaço:"
+ESP="$TMP/pasta/c d"
+espera "cd \$aa funciona sem aspas" \
+    'mkdir "c d"; cd "c d"; bk aa >/dev/null; cd ..; cd $aa && pwd -P' "$ESP"
+espera "ls \$aa/arquivo sem aspas" \
+    'mkdir "c d"; touch "c d/x"; cd "c d"; bk aa >/dev/null; ls $aa/x >/dev/null && echo ok' 'ok'
+espera "bks mostra o caminho real" \
+    'mkdir "c d"; cd "c d"; bk aa >/dev/null; bks' "       \$aa                 $ESP"
+espera "atalho -x entra pelo caminho real" \
+    'mkdir "c d"; cd "c d"; bk -x aa >/dev/null; cd ..; aa; pwd' "$ESP"
+espera "atalho -x passa o caminho real pro comando" \
+    'mkdir "c d"; cd "c d"; bk -x aa >/dev/null; aa echo' "$ESP"
+espera "atalho -x sem espaço continua igual" \
+    'bk -x aa >/dev/null; cd /; aa; pwd' "$TMP/pasta"
+espera "shell novo refaz link sumido" \
+    'mkdir "c d"; cd "c d"; bk aa >/dev/null; mv "$_BK_LINKS" "$_BK_LINKS.velho"; source "'"$DIR"'/bk.sh"; cd ..; cd $aa && pwd -P' "$ESP"
+espera "shell novo corrige link que aponta pra pasta antiga" \
+    'mkdir "c d" "e f"; cd "c d"; bk aa >/dev/null; ln -sfn "$PWD/../e f" "$_BK_LINKS/aa"; source "'"$DIR"'/bk.sh"; cd ..; cd $aa && pwd -P' "$ESP"
+espera "unbk tira o link" \
+    'mkdir "c d"; cd "c d"; bk aa >/dev/null; unbk aa >/dev/null; ls -A "$_BK_LINKS" | wc -l' '0'
+espera "bk em pasta sem espaço tira o link antigo" \
+    'mkdir "c d"; cd "c d"; bk aa >/dev/null; cd ..; bk aa >/dev/null; echo "$aa $(ls -A "$_BK_LINKS" | wc -l)"' "$TMP/pasta 0"
+espera "bks verify aponta pasta que sumiu" \
+    'mkdir "c d"; cd "c d"; bk aa >/dev/null; cd ..; rmdir "c d"; bks verify | grep -c "não existe mais"' '1'
 echo
 (( falhas )) && { echo "$falhas falha(s)"; exit 1; }
 echo "tudo ok"

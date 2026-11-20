@@ -4,6 +4,7 @@
 #   [[ -f ~/.config/bk/bk.sh ]] && source ~/.config/bk/bk.sh
 
 _BK_FILE="${XDG_DATA_HOME:-$HOME/.local/share}/bk/bookmarks"
+_BK_LINKS="${XDG_DATA_HOME:-$HOME/.local/share}/bk/links"
 
 # compat: zsh não tem `type -t`; usa `whence -w` e traduz pro mesmo vocabulário do bash
 _bk_type() {
@@ -32,9 +33,34 @@ _bk_flags() {
 }
 
 # Define o atalho do bookmark -x: `nome` faz cd, `nome cld` abre o claude
-# lá, `nome cmd...` roda cmd com a pasta como último argumento.
+# lá, `nome cmd...` roda cmd com a pasta como último argumento. Se $nome é
+# um link do bk (pasta com espaço), usa o caminho real: assim o prompt e o
+# `cd ..` ficam certos.
 _bk_atalho() {
-    eval "$1() { if [ \$# -eq 0 ]; then cd \"\$$1\"; elif [ \"\$1\" = cld ]; then cd \"\$$1\" && claude; else \"\$@\" \"\$$1\"; fi; }"
+    eval "$1() { local d=\"\$$1\"; case \"\$d\" in \"\$_BK_LINKS\"/*) d=\$(readlink \"\$d\") ;; esac; if [ \$# -eq 0 ]; then cd \"\$d\"; elif [ \"\$1\" = cld ]; then cd \"\$d\" && claude; else \"\$@\" \"\$d\"; fi; }"
+}
+
+# Exporta $nome. Caminho com espaço quebra no `cd $nome` sem aspas, porque o
+# bash corta o valor da variável nos espaços (aspas ou \ guardadas no valor
+# não adiantam: viram caractere comum). Então a variável aponta pra um
+# symlink sem espaço em _BK_LINKS; o arquivo de bookmarks guarda o real.
+_bk_exporta() {  # nome, caminho real
+    local link="$_BK_LINKS/$1"
+    if [[ "$2" == *[[:space:]]* ]]; then
+        if [[ "$(readlink "$link" 2>/dev/null)" != "$2" ]]; then
+            mkdir -p "$_BK_LINKS"
+            ln -sfn "$2" "$link"
+        fi
+        export "$1=$link"
+    else
+        export "$1=$2"
+    fi
+}
+
+# Tira o link do bookmark, se houver (só symlink: nunca apaga pasta)
+_bk_tira_link() {
+    [[ -L "$_BK_LINKS/$1" ]] && rm -f -- "$_BK_LINKS/$1"
+    return 0
 }
 
 _bk_init() {
@@ -63,7 +89,7 @@ _bk_load() {
             continue
         fi
         unalias "$name" 2>/dev/null
-        export "${name}=${bkpath}"
+        _bk_exporta "$name" "$bkpath"
         if [[ "$flags" == *x* ]]; then
             _bk_atalho "$name"
         fi
@@ -137,7 +163,9 @@ bk() {
     fi
     printf '%s\t%s\t%s\n' "$name" "$bkpath" "$flags_val" >> "$_BK_FILE"
 
-    export "${name}=${bkpath}"
+    # pasta nova sem espaço não usa link: tira o que sobrou do caminho antigo
+    _bk_tira_link "$name"
+    _bk_exporta "$name" "$bkpath"
     if (( dangerous )); then
         _bk_atalho "$name"
     elif [[ "$old_flags" == *x* ]]; then
@@ -186,6 +214,7 @@ _bks_verify() {
         case "$choice" in
             d)
                 _bk_tira "$name"
+                _bk_tira_link "$name"
                 unset "$name"; unset -f "$name" 2>/dev/null
                 echo "      Removido: $name"
                 ;;
@@ -198,7 +227,8 @@ _bks_verify() {
                     _bk_tira "$name"
                     printf '%s\t%s\t%s\n' "$new_name" "$bkpath" "$flags" >> "$_BK_FILE"
                     unset "$name"; unset -f "$name" 2>/dev/null
-                    export "${new_name}=${bkpath}"
+                    _bk_tira_link "$name"
+                    _bk_exporta "$new_name" "$bkpath"
                     _bk_atalho "$new_name"
                     echo "      Renomeado: $name → $new_name"
                 fi
@@ -207,7 +237,15 @@ _bks_verify() {
         esac
     done < "$_BK_FILE"
 
-    (( found )) || echo "Nenhum conflito encontrado nos bookmarks -x."
+    # pasta que sumiu (renomeada, movida): o bookmark e o link ficam quebrados
+    while IFS=$'\t' read -r name bkpath flags; do
+        [[ -z "$name" || -d "$bkpath" ]] && continue
+        found=1
+        printf '\n  [!] \033[1m%s\033[0m — pasta não existe mais: %s\n' "$name" "${bkpath/#$HOME/\~}"
+        printf '      na pasta nova: bk %s   ou apague: unbk %s\n' "$name" "$name"
+    done < "$_BK_FILE"
+
+    (( found )) || echo "Nenhum problema encontrado nos bookmarks."
     echo ""
 }
 
@@ -239,6 +277,7 @@ unbk() {
         if grep -q "^${name}"$'\t' "$_BK_FILE" 2>/dev/null; then
             local flags; flags=$(_bk_flags "$name")
             _bk_tira "$name"
+            _bk_tira_link "$name"
             unset "$name"
             [[ "$flags" == *x* ]] && unset -f "$name" 2>/dev/null
             echo "Removido: \$$name"
@@ -259,11 +298,17 @@ _bk_help() {
                     nome cld → cd e abre o claude
   bks               lista todos os bookmarks
   bks verify        verifica conflitos nos bookmarks -x (installs novos)
+                    e bookmarks cuja pasta não existe mais
   unbk <nome>...    remove um ou mais bookmarks
   bk --help         mostra esta ajuda
 
   Recusa nomes do próprio bk (bk, bks, unbk, _bk*) e variáveis do sistema
   (PATH, HOME, PS1...), que quebrariam o shell.
+
+  Pasta com espaço: $nome aponta pra um atalho sem espaço em
+  ~/.local/share/bk/links, então `cd $nome` e `ls $nome/x` funcionam sem
+  aspas. Dali o `cd ..` cai na pasta dos atalhos: pra entrar pelo caminho
+  real use `nome` (bk -x) ou `cd -P $nome`. O bks mostra o caminho real.
 
 EOF
 }
