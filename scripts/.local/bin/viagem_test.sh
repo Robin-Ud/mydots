@@ -7,34 +7,42 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 FALHAS=0
+EU=$(id -un)
 
 mkdir -p "$TMP/bin" "$TMP/run"
 touch "$TMP/run/niri.wayland-1.123.sock"
-for c in sudo setfont brightnessctl tmux; do
-    printf '#!/bin/bash\necho "%s $*" >> "$LOG"\n' "$c" > "$TMP/bin/$c"
+for c in setfont brightnessctl tmux bash; do
+    printf '#!/bin/sh\necho "%s $*" >> "$LOG"\n' "$c" > "$TMP/bin/$c"
 done
-cat > "$TMP/bin/tty" <<'X'
-#!/bin/bash
-echo "$FAKE_TTY"
-X
 cat > "$TMP/bin/systemctl" <<'X'
-#!/bin/bash
+#!/bin/sh
 echo "systemctl $*" >> "$LOG"
-[ "$*" = "--user is-active --quiet niri.service" ] && exit "$NIRI_PARADO"
+case "$*" in
+    "--user is-active --quiet niri.service") exit "$NIRI_PARADO" ;;
+    "is-active --quiet viagem@"*)            exit "$VIAGEM_PARADO" ;;
+esac
 exit 0
 X
+cat > "$TMP/bin/busctl" <<'X'
+#!/bin/sh
+case "$1" in
+    get-property) echo "s \"$SESSAO\"" ;;
+    *)            echo "busctl $*" | sed 's/User[0-9]*/UserN/' >> "$LOG" ;;
+esac
+X
 cat > "$TMP/bin/niri" <<'X'
-#!/bin/bash
+#!/bin/sh
 printf 'Window ID 1:\n  Title: a\nWindow ID 2:\n  Title: b\n'
 X
 chmod +x "$TMP/bin/"*
 
-roda() {  # roda <tty> <niri parado 0/1> <resposta> [args...]
-    local t=$1 parado=$2 resp=$3; shift 3
+roda() {  # roda <niri parado 0/1> <viagem parado 0/1> <resposta> [args...]
+    local parado=$1 vparado=$2 resp=$3; shift 3
     : > "$TMP/log"
-    printf '%s\n' "$resp" | env -u TMUX PATH="$TMP/bin:$PATH" LOG="$TMP/log" \
-        FAKE_TTY="$t" NIRI_PARADO="$parado" XDG_RUNTIME_DIR="$TMP/run" \
-        bash "$AQUI/viagem" "$@" > "$TMP/saida" 2>&1
+    # bash do sistema roda o script; o "bash" falso só serve pro `bash -l` do console
+    printf '%s\n' "$resp" | env PATH="$TMP/bin:$PATH" LOG="$TMP/log" SESSAO="${SESSAO:-niri}" \
+        NIRI_PARADO="$parado" VIAGEM_PARADO="$vparado" XDG_RUNTIME_DIR="$TMP/run" \
+        "$BASH" "$AQUI/viagem" "$@" > "$TMP/saida" 2>&1
 }
 
 confere() {  # confere <nome> <esperado>
@@ -43,30 +51,40 @@ confere() {  # confere <nome> <esperado>
     else echo "FALHA $1"; diff <(echo "$2") <(echo "$obtido"); FALHAS=$((FALHAS+1)); fi
 }
 
-roda "/dev/pts/3" 0 s
-confere "recusa fora do TTY" ""
-grep -q "rode num TTY" "$TMP/saida" && echo "ok   explica por quê" || { echo "FALHA mensagem"; FALHAS=$((FALHAS+1)); }
-
-roda "/dev/tty3" 0 n
-confere "cancela com n" "systemctl --user is-active --quiet niri.service"
+roda 0 1 n
+confere "cancela com n" "systemctl is-active --quiet viagem@$EU.service
+systemctl --user is-active --quiet niri.service"
 grep -q "2 janela" "$TMP/saida" && echo "ok   conta as janelas" || { echo "FALHA contagem"; cat "$TMP/saida"; FALHAS=$((FALHAS+1)); }
 
-roda "/dev/tty3" 0 s
-confere "fluxo completo" "systemctl --user is-active --quiet niri.service
-systemctl --user stop niri.service
-sudo systemctl stop gdm
+roda 0 1 s
+confere "entra com s" "systemctl is-active --quiet viagem@$EU.service
+systemctl --user is-active --quiet niri.service
+systemctl start --no-block viagem@$EU.service"
+
+roda 1 1 ""
+confere "sem niri não pergunta" "systemctl is-active --quiet viagem@$EU.service
+systemctl --user is-active --quiet niri.service
+systemctl start --no-block viagem@$EU.service"
+
+roda 0 0 ""
+confere "já no modo viagem não faz nada" "systemctl is-active --quiet viagem@$EU.service"
+
+roda 0 1 "" volta
+confere "volta religa o gdm" "systemctl start --no-block gdm.service"
+
+roda 0 1 "" console
+confere "console: fonte, brilho, tmux, shell e volta" "setfont -d eurlatgr
+brightnessctl -q set 30%
+tmux new -A -s viagem
+bash -l
+systemctl start --no-block gdm.service"
+
+SESSAO=viagem roda 0 1 "" console
+confere "console desmarca a sessão viagem do login" "busctl call org.freedesktop.Accounts /org/freedesktop/Accounts/UserN org.freedesktop.Accounts.User SetSession s niri
 setfont -d eurlatgr
 brightnessctl -q set 30%
-tmux new -A -s viagem"
-
-roda "/dev/tty3" 1 ""
-confere "niri já fechado não pergunta" "systemctl --user is-active --quiet niri.service
-sudo systemctl stop gdm
-setfont -d eurlatgr
-brightnessctl -q set 30%
-tmux new -A -s viagem"
-
-roda "/dev/pts/3" 0 "" volta
-confere "volta religa o gdm" "sudo systemctl start gdm"
+tmux new -A -s viagem
+bash -l
+systemctl start --no-block gdm.service"
 
 [ "$FALHAS" -eq 0 ] && echo "tudo ok" || { echo "$FALHAS falha(s)"; exit 1; }

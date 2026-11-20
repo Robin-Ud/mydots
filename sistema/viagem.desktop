@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Viagem (TTY)
+Comment=TTY puro com tmux, sem tela gráfica, pra economizar bateria
+# Não abre compositor: só pede o viagem@ ao systemd, que derruba o gdm e
+# assume o tty3. O sleep segura a sessão até o gdm cair, senão a tela de
+# login pisca de volta antes.
+Exec=/bin/sh -c "systemctl start --no-block viagem@\\$(id -un).service; exec sleep 60"
+Type=Application

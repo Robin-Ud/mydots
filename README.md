@@ -122,20 +122,31 @@ git checkout morto -- nvim hypr   # traz de volta só o que quiser
   `aba -s A [B]` troca as abas A e B de lugar (sem B, A com a atual); o foco fica
   onde estava. Pra só empurrar a atual, Ctrl+Shift+. e Ctrl+Shift+, (padrão do kitty).
   Dentro do tmux (modo viagem) faz tudo isso com as abas do tmux. Teste: `bash aba_test.sh`.
-- `viagem`: modo TTY puro pra economizar bateria (abaixo). Teste: `bash viagem_test.sh`.
+- `viagem [volta]`: entra e sai do modo viagem, a sessão de TTY puro (abaixo).
+  Teste: `bash viagem_test.sh`.
 
 ### Modo viagem (TTY)
 
-`Ctrl+Alt+F3` sozinho só troca de console: o niri e a noctalia continuam rodando
-no tty2. Pra desligar de verdade:
+Uma sessão à parte, ao lado do niri, Hyprland e GNOME: TTY puro no tty3 com o
+tmux, sem gdm e sem sessão gráfica nenhuma rodando por trás. Entra de três jeitos:
 
-1. `Ctrl+Alt+F3` e login.
-2. `viagem`: pergunta antes de fechar o niri (mostra quantas janelas estão
-   abertas), para o gdm, dobra a fonte, põe o brilho em 30% e abre o tmux
-   (sessão `viagem`; `tmux a` reabre se você sair com `Ctrl+b d`).
-3. Abas no tmux (`Alt+t`, `Alt+1..9`, `Alt+j`/`Alt+ç`), tela dividida no tmux (`Alt+v`, `Alt+o` alterna), split no vi (`:vsp`, `Ctrl+w` + jklç).
-   Brilho: `brightnessctl set 50%`.
-4. Na volta: `viagem volta` e `Ctrl+Alt+F1` cai na tela de login.
+- **Tela de login**: engrenagem → "Viagem (TTY)", senha. A tela de login esquece
+  a escolha depois (volta a sugerir o niri), senão o próximo login cairia nela.
+- **`viagem`** num terminal do niri ou num TTY: pergunta antes se o niri tem
+  janela aberta (mostra quantas).
+- `systemctl start viagem@$USER`.
+
+Lá dentro: fonte dobrada, brilho em 30% (`brightnessctl set 50%` muda), abas no
+tmux (`Alt+t`, `Alt+1..9`, `Alt+j`/`Alt+ç`), tela dividida no tmux (`Alt+v`,
+`Alt+o` alterna), split no vi (`:vsp`, `Ctrl+w` + jklç). `Ctrl+b d` sai do tmux
+pra um shell (`tmux a` volta).
+
+Na volta: `viagem volta`, ou `exit` no shell de fora do tmux. A tela de login
+reaparece sozinha e o tmux do modo viagem fecha junto.
+
+Por trás é o serviço `viagem@.service` (em `sistema/`, abaixo): ligar ele desliga
+o gdm e vice-versa (`Conflicts=`). Ele também para o `graphical-session.target`
+do usuário, porque o niri é serviço do usuário e seguiria rodando sem tela.
 
 ## Sistema (`sistema/`)
 
@@ -154,5 +165,15 @@ um arquivo meu rodar como root.
   `sudo install -m644 -o root -g root sistema/com.bitwarden.Bitwarden.policy /usr/share/polkit-1/actions/`
   `sudo install -m644 -o root -g root sistema/polkit-1 /etc/pam.d/`
   Depois: Bitwarden → Configurações → "Destravar com autenticação do sistema".
+
+- `viagem@.service` + `viagem.desktop` + `viagem.rules`: o modo viagem como
+  sessão da tela de login (acima). A regra do polkit deixa quem é do `wheel` e está
+  na frente da máquina ligar o `viagem@` dele e o gdm sem senha; sem ela a sessão
+  não funciona, porque a tela de login não tem como perguntar a senha.
+  `sudo install -m644 -o root -g root sistema/viagem@.service /etc/systemd/system/`
+  `sudo install -m644 -o root -g root sistema/viagem.desktop /usr/local/share/wayland-sessions/`
+  (crie a pasta antes com `sudo mkdir -p`)
+  `sudo install -m644 -o root -g root sistema/viagem.rules /etc/polkit-1/rules.d/50-viagem.rules`
+  `sudo systemctl daemon-reload`
 
 Os caminhos absolutos (`/home/rud/...`) são da minha máquina: troque pelos seus.

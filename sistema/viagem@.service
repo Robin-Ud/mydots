@@ -1,0 +1,39 @@
+# Modo viagem: TTY puro no tty3 com o tmux, sem tela gráfica nenhuma.
+# A instância é o usuário: viagem@rud.service.
+#
+# Entra de três jeitos, todos dão neste serviço:
+#   - escolhendo "Viagem (TTY)" na engrenagem da tela de login (viagem.desktop)
+#   - `viagem` num terminal do niri ou num TTY
+#   - systemctl start viagem@$USER
+# Sai com `viagem volta` (ou só saindo do shell): ligar o gdm desliga este
+# serviço por causa do Conflicts=, e vice-versa.
+#
+# Instalar: sudo install -m644 -o root -g root sistema/viagem@.service /etc/systemd/system/
+#           sudo systemctl daemon-reload
+
+[Unit]
+Description=Modo viagem (TTY puro com tmux) de %i
+Conflicts=gdm.service getty@tty3.service
+After=gdm.service getty@tty3.service systemd-user-sessions.service
+
+[Service]
+User=%i
+PAMName=login
+Environment=XDG_SESSION_TYPE=tty XDG_SESSION_CLASS=user XDG_SEAT=seat0 XDG_VTNR=3 TERM=linux
+# Fechar o gdm não fecha o niri: ele é serviço do usuário e seguiria rodando
+# sem tela. Parar o graphical-session.target leva junto niri, noctalia e GNOME.
+ExecStartPre=+-/usr/bin/systemctl --user -M %i@ stop graphical-session.target
+ExecStartPre=+/usr/bin/chvt 3
+# Shell de login pro PATH e o LANG virem do profile, como num login normal.
+ExecStart=/bin/bash -lc 'exec "$$HOME/.local/bin/viagem" console'
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty3
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+UtmpIdentifier=tty3
+UtmpMode=user
+# O bash interativo ignora SIGTERM; com o HUP fecha na hora em vez de 90 s.
+SendSIGHUP=yes
+TimeoutStopSec=5

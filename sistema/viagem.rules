@@ -1,0 +1,16 @@
+// Modo viagem: entrar e voltar sem pedir senha de novo.
+// Na tela de login não tem agente do polkit pra perguntar nada, então sem
+// esta regra a sessão "Viagem (TTY)" não conseguiria ligar o serviço.
+// Só libera "start" do viagem@ do próprio usuário e do gdm, pra quem já está
+// logado na frente da máquina e é do grupo wheel.
+//
+// Instalar: sudo install -m644 -o root -g root sistema/viagem.rules /etc/polkit-1/rules.d/50-viagem.rules
+
+polkit.addRule(function (action, subject) {
+    if (action.id != "org.freedesktop.systemd1.manage-units") return;
+    if (action.lookup("verb") != "start") return;
+    var unit = action.lookup("unit");
+    if (unit != "viagem@" + subject.user + ".service" && unit != "gdm.service") return;
+    if (subject.local && subject.active && subject.isInGroup("wheel"))
+        return polkit.Result.YES;
+});

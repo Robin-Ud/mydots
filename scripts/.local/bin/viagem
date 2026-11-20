@@ -1,25 +1,29 @@
 #!/bin/bash
 # viagem — modo TTY puro pra economizar bateria (sem niri, sem gdm).
 #
-# Uso (num TTY: Ctrl+Alt+F3 e login):
-#   viagem         fecha o niri e a tela de login, aumenta a fonte, baixa o
-#                  brilho e abre o tmux (abas: Alt+t, Alt+1..9, Alt+j/Alt+ç)
-#   viagem volta   religa a tela de login (aparece no Ctrl+Alt+F1)
+# É uma sessão à parte, ao lado do niri, Hyprland e GNOME: na tela de login,
+# engrenagem → "Viagem (TTY)". Por trás é o serviço viagem@$USER
+# (mydots/sistema), que derruba o gdm e a sessão gráfica e abre o tmux no tty3.
 #
-# Por que fechar: Ctrl+Alt+F3 só troca de console. O niri e a noctalia
-# continuam rodando no tty2, gastando bateria, e Ctrl+Alt+F2 volta pra lá.
+# Uso:
+#   viagem         entra no modo viagem de qualquer lugar (terminal do niri ou
+#                  TTY); pergunta antes se o niri tem janela aberta
+#   viagem volta   religa a tela de login (fecha o tmux do modo viagem)
+#   viagem console o que o serviço roda no tty3: fonte grande, brilho baixo,
+#                  tmux; ao sair do shell, volta pra tela de login
 
 set -euo pipefail
 
 FONTE="eurlatgr"      # a mesma do /etc/vconsole.conf, em dobro (-d)
 BRILHO="30%"
+SESSAO_PADRAO="niri"  # a que a tela de login deve sugerir depois
+SERVICO="viagem@$(id -un).service"
 
 diz() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 
 volta() {
     diz "Religando a tela de login (gdm)"
-    sudo systemctl start gdm
-    diz "Pronto: Ctrl+Alt+F1 pra entrar no niri"
+    systemctl start --no-block gdm.service
 }
 
 janelas_do_niri() {
@@ -30,39 +34,47 @@ janelas_do_niri() {
 }
 
 entra() {
-    local t
-    t=$(tty) || true
-    if ! [[ $t =~ ^/dev/tty[0-9]+$ ]]; then
-        echo "viagem: rode num TTY (Ctrl+Alt+F3 e login), não dentro do niri." >&2
-        echo "        Daqui ele fecharia o próprio terminal." >&2
-        exit 1
+    if systemctl is-active --quiet "$SERVICO"; then
+        echo "Já está no modo viagem. Pra sair: viagem volta" >&2
+        exit 0
     fi
-
     if systemctl --user is-active --quiet niri.service; then
         local n resp
         n=$(janelas_do_niri)
         printf 'Fechar o niri com %s janela(s) aberta(s)? [s/N] ' "$n" >&2
         read -r resp || resp=""
         [[ $resp =~ ^[sS]$ ]] || { echo "Nada feito."; exit 0; }
-        diz "Fechando o niri"
-        systemctl --user stop niri.service
     fi
+    # --no-block: o serviço derruba o niri e este terminal junto.
+    diz "Entrando no modo viagem (tty3)"
+    systemctl start --no-block "$SERVICO"
+}
 
-    diz "Desligando a tela de login (gdm), que também gasta bateria"
-    sudo systemctl stop gdm
+# A tela de login lembra a última sessão escolhida; sem isto, o próximo
+# login cairia de novo no modo viagem sem você pedir.
+desmarca_sessao() {
+    local obj="/org/freedesktop/Accounts/User$UID" atual
+    atual=$(busctl get-property org.freedesktop.Accounts "$obj" \
+        org.freedesktop.Accounts.User Session 2>/dev/null) || return 0
+    [ "$atual" = 's "viagem"' ] || return 0
+    busctl call org.freedesktop.Accounts "$obj" org.freedesktop.Accounts.User \
+        SetSession s "$SESSAO_PADRAO" 2>/dev/null || true
+}
 
+console() {
+    desmarca_sessao
     setfont -d "$FONTE" 2>/dev/null || echo "(não deu pra aumentar a fonte; siga assim)"
     brightnessctl -q set "$BRILHO" || true
-
-    if [ -n "${TMUX:-}" ]; then
-        diz "Já está no tmux"
-    else
-        exec tmux new -A -s viagem
-    fi
+    tmux new -A -s viagem || true
+    # Ctrl+b d cai aqui: `tmux a` volta pras abas, `exit` sai do modo viagem.
+    echo "Fora do tmux. tmux a = volta pras abas; exit = tela de login."
+    bash -l || true
+    volta
 }
 
 case "${1:-}" in
-    "")     entra ;;
-    volta)  volta ;;
-    *)      echo "uso: viagem [volta]" >&2; exit 2 ;;
+    "")       entra ;;
+    volta)    volta ;;
+    console)  console ;;
+    *)        echo "uso: viagem [volta]" >&2; exit 2 ;;
 esac
