@@ -113,6 +113,20 @@ git checkout morto -- nvim hypr   # traz de volta só o que quiser
   aspas pro bash não expandir (`aba -x 'teste*' 3`). A atual, se entrar, fecha por último.
   `aba -s A [B]` troca as abas A e B de lugar (sem B, A com a atual); o foco fica
   onde estava. Pra só empurrar a atual, Ctrl+Shift+. e Ctrl+Shift+, (padrão do kitty).
+- `viagem`: modo TTY puro pra economizar bateria (abaixo). Teste: `bash viagem_test.sh`.
+
+### Modo viagem (TTY)
+
+`Ctrl+Alt+F3` sozinho só troca de console: o niri e a noctalia continuam rodando
+no tty2. Pra desligar de verdade:
+
+1. `Ctrl+Alt+F3` e login.
+2. `viagem`: pergunta antes de fechar o niri (mostra quantas janelas estão
+   abertas), para o gdm, dobra a fonte, põe o brilho em 30% e abre o tmux
+   (sessão `viagem`; `tmux a` reabre se você sair com `Ctrl+b d`).
+3. Abas no tmux (`Alt+t`, `Alt+1..9`, `Alt+j`/`Alt+ç`), split no vi (`:vsp`, `Ctrl+w` + jklç).
+   Brilho: `brightnessctl set 50%`.
+4. Na volta: `viagem volta` e `Ctrl+Alt+F1` cai na tela de login.
 
 ## Sistema (`sistema/`)
 

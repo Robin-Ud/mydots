@@ -1,0 +1,68 @@
+#!/bin/bash
+# viagem — modo TTY puro pra economizar bateria (sem niri, sem gdm).
+#
+# Uso (num TTY: Ctrl+Alt+F3 e login):
+#   viagem         fecha o niri e a tela de login, aumenta a fonte, baixa o
+#                  brilho e abre o tmux (abas: Alt+t, Alt+1..9, Alt+j/Alt+ç)
+#   viagem volta   religa a tela de login (aparece no Ctrl+Alt+F1)
+#
+# Por que fechar: Ctrl+Alt+F3 só troca de console. O niri e a noctalia
+# continuam rodando no tty2, gastando bateria, e Ctrl+Alt+F2 volta pra lá.
+
+set -euo pipefail
+
+FONTE="eurlatgr"      # a mesma do /etc/vconsole.conf, em dobro (-d)
+BRILHO="30%"
+
+diz() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
+
+volta() {
+    diz "Religando a tela de login (gdm)"
+    sudo systemctl start gdm
+    diz "Pronto: Ctrl+Alt+F1 pra entrar no niri"
+}
+
+janelas_do_niri() {
+    local sock
+    sock=$(compgen -G "${XDG_RUNTIME_DIR:-/run/user/$UID}/niri.*.sock" | head -1) || true
+    [ -n "$sock" ] || { echo "?"; return; }
+    NIRI_SOCKET="$sock" niri msg windows 2>/dev/null | grep -c '^Window' || true
+}
+
+entra() {
+    local t
+    t=$(tty) || true
+    if ! [[ $t =~ ^/dev/tty[0-9]+$ ]]; then
+        echo "viagem: rode num TTY (Ctrl+Alt+F3 e login), não dentro do niri." >&2
+        echo "        Daqui ele fecharia o próprio terminal." >&2
+        exit 1
+    fi
+
+    if systemctl --user is-active --quiet niri.service; then
+        local n resp
+        n=$(janelas_do_niri)
+        printf 'Fechar o niri com %s janela(s) aberta(s)? [s/N] ' "$n" >&2
+        read -r resp || resp=""
+        [[ $resp =~ ^[sS]$ ]] || { echo "Nada feito."; exit 0; }
+        diz "Fechando o niri"
+        systemctl --user stop niri.service
+    fi
+
+    diz "Desligando a tela de login (gdm), que também gasta bateria"
+    sudo systemctl stop gdm
+
+    setfont -d "$FONTE" 2>/dev/null || echo "(não deu pra aumentar a fonte; siga assim)"
+    brightnessctl -q set "$BRILHO" || true
+
+    if [ -n "${TMUX:-}" ]; then
+        diz "Já está no tmux"
+    else
+        exec tmux new -A -s viagem
+    fi
+}
+
+case "${1:-}" in
+    "")     entra ;;
+    volta)  volta ;;
+    *)      echo "uso: viagem [volta]" >&2; exit 2 ;;
+esac
