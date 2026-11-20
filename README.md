@@ -93,6 +93,11 @@ rápida vão no `vi` (`$EDITOR`). O nvim foi aposentado em nov/2026.
   Versão copiada: commit `bb02530` (2025-11-22). Pra atualizar, clone de novo e
   copie `autoload doc ftplugin plugin` por cima, depois
   `vim -c 'helptags vim/.vim/pack/plugins/start/vim-table-mode/doc' -c q`.
+- **Vault de notas (Obsidian de terminal):** em `.md` dentro de pasta com `.zk/`
+  (o `~/obsidian`), `Enter` segue o `[[link]]` (`Ctrl+o` volta), `Espaço+b` põe os
+  backlinks no `:copen` (via `zk list --link-to`) e `[[` + `Tab` completa nome de
+  nota. `:find nome` abre qualquer nota do vault. Pensado pro modo viagem (TTY),
+  junto com `zk newday`, `zk newfacul` e `zk edit -i`.
 - **Extensões:** `xargs -n1 code --install-extension < vscode/.config/Code/User/extensions.txt`;
   depois de instalar/remover alguma, `code --list-extensions > vscode/.config/Code/User/extensions.txt`.
 - **Máquina nova:** crie `~/.config/Code/User` antes do `stow vscode` (o `SetNiri.sh`
