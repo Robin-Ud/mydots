@@ -22,7 +22,7 @@ só um link para cá.
 | `noctalia` | barra, launcher, notificações, tela de bloqueio e agente de senha (polkit) |
 | `kitty` | terminal |
 | `vscode` | `settings.json`, `keybindings.json` e `extensions.txt` do VS Code (abaixo) |
-| `vim` | `.vimrc` do `vi`, pras edições rápidas |
+| `vim` | `.vimrc` do `vi`, pras edições rápidas, e o plugin de tabela em `.vim/pack` |
 | `tmux` | abas no TTY puro (modo viagem, ver `viagem` abaixo): `Alt+t` aba nova, `Alt+1..9` e `Alt+j`/`Alt+ç` trocam, `Alt+v` divide lado a lado (`Alt+o` alterna, `Alt+z` amplia); visual hacker verde no preto (8 cores do TTY), barra com carga, bateria e hora (`barra.sh`) |
 | `bash` | `.bashrc` comentado; os scripts que ele chama ficam em `~/.config/bash/` (logo pokémon, `settempcom.sh`, grifos do Zotero) junto com os testes |
 | `blesh` | config do [ble.sh](https://github.com/akinomyoga/ble.sh) (autossugestão e realce no bash) |
@@ -85,6 +85,14 @@ rápida vão no `vi` (`$EDITOR`). O nvim foi aposentado em nov/2026.
   app (se não teve Ctrl+C novo, cola o registro normal e o `ddp` segue valendo).
   Precisa do `vim-enhanced` (`sudo dnf install vim-enhanced`; o Fedora já faz
   `alias vi=vim`). O `vi` mínimo pula esse bloco e fica só com `Espaço+y`.
+- **Tabela em markdown:** [vim-table-mode](https://github.com/dhruvasagar/vim-table-mode)
+  (MIT) copiado em `vim/.vim/pack/plugins/start/`, sem gerenciador de plugin.
+  `\tm` liga/desliga: cada `|` digitado realinha as colunas e `||` no começo da
+  linha vira o separador `|---|`. Com ele desligado: `\tr` realinha a tabela do
+  cursor, `\tt` transforma CSV selecionado em tabela; `:h table-mode` pro resto.
+  Versão copiada: commit `bb02530` (2025-11-22). Pra atualizar, clone de novo e
+  copie `autoload doc ftplugin plugin` por cima, depois
+  `vim -c 'helptags vim/.vim/pack/plugins/start/vim-table-mode/doc' -c q`.
 - **Extensões:** `xargs -n1 code --install-extension < vscode/.config/Code/User/extensions.txt`;
   depois de instalar/remover alguma, `code --list-extensions > vscode/.config/Code/User/extensions.txt`.
 - **Máquina nova:** crie `~/.config/Code/User` antes do `stow vscode` (o `SetNiri.sh`
