@@ -23,7 +23,7 @@ só um link para cá.
 | `kitty` | terminal |
 | `vscode` | `settings.json`, `keybindings.json` e `extensions.txt` do VS Code (abaixo) |
 | `vim` | `.vimrc` do `vi`, pras edições rápidas |
-| `tmux` | abas no TTY puro (modo viagem, ver `viagem` abaixo): `Alt+t` aba nova, `Alt+1..9` e `Alt+j`/`Alt+ç` trocam; bateria e hora na barra |
+| `tmux` | abas no TTY puro (modo viagem, ver `viagem` abaixo): `Alt+t` aba nova, `Alt+1..9` e `Alt+j`/`Alt+ç` trocam, `Alt+v` divide lado a lado (`Alt+o` alterna, `Alt+z` amplia); bateria e hora na barra |
 | `bash` | `.bashrc` comentado; os scripts que ele chama ficam em `~/.config/bash/` (logo pokémon, `settempcom.sh`, grifos do Zotero) junto com os testes |
 | `blesh` | config do [ble.sh](https://github.com/akinomyoga/ble.sh) (autossugestão e realce no bash) |
 | `starship` | prompt |
@@ -124,7 +124,7 @@ no tty2. Pra desligar de verdade:
 2. `viagem`: pergunta antes de fechar o niri (mostra quantas janelas estão
    abertas), para o gdm, dobra a fonte, põe o brilho em 30% e abre o tmux
    (sessão `viagem`; `tmux a` reabre se você sair com `Ctrl+b d`).
-3. Abas no tmux (`Alt+t`, `Alt+1..9`, `Alt+j`/`Alt+ç`), split no vi (`:vsp`, `Ctrl+w` + jklç).
+3. Abas no tmux (`Alt+t`, `Alt+1..9`, `Alt+j`/`Alt+ç`), tela dividida no tmux (`Alt+v`, `Alt+o` alterna), split no vi (`:vsp`, `Ctrl+w` + jklç).
    Brilho: `brightnessctl set 50%`.
 4. Na volta: `viagem volta` e `Ctrl+Alt+F1` cai na tela de login.
 
