@@ -40,7 +40,11 @@ _bk_atalho() {
     eval "$1() { local d=\"\$$1\"; case \"\$d\" in \"\$_BK_LINKS\"/*) d=\$(readlink \"\$d\") ;; esac; if [ \$# -eq 0 ]; then cd \"\$d\"; elif [ \"\$1\" = cld ]; then cd \"\$d\" && claude; else \"\$@\" \"\$d\"; fi; }"
 }
 
-# Exporta $nome. Caminho com espaço quebra no `cd $nome` sem aspas, porque o
+# Define $nome como variável do shell, sem export: exportada, ela vazava pra
+# todo processo filho, e o servidor do tmux guardava no ambiente global dele.
+# Aí o unbk tirava do shell atual, mas toda janela nova do tmux trazia o
+# bookmark de volta. O +x também desexporta o que veio de um shell antigo.
+# Caminho com espaço quebra no `cd $nome` sem aspas, porque o
 # bash corta o valor da variável nos espaços (aspas ou \ guardadas no valor
 # não adiantam: viram caractere comum). Então a variável aponta pra um
 # symlink sem espaço em _BK_LINKS; o arquivo de bookmarks guarda o real.
@@ -51,9 +55,9 @@ _bk_exporta() {  # nome, caminho real
             mkdir -p "$_BK_LINKS"
             ln -sfn "$2" "$link"
         fi
-        export "$1=$link"
+        typeset -g +x "$1=$link"
     else
-        export "$1=$2"
+        typeset -g +x "$1=$2"
     fi
 }
 

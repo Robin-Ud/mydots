@@ -67,6 +67,10 @@ for v in PATH HOME IFS PS1; do
         "antes=\"\$$v\"; bk $v >/dev/null; bk -x $v >/dev/null; [[ \"\$$v\" == \"\$antes\" ]] && bks" \
         'Nenhum bookmark salvo.'
 done
+espera "bookmark não vaza pra processo filho (tmux guardava e o unbk não pegava)" \
+    'bk aa >/dev/null; bash -c "echo \${aa:-vazio}"' 'vazio'
+espera "bookmark carregado ao abrir o shell também não vaza" \
+    'bk aa >/dev/null; source "'"$DIR"'/bk.sh"; bash -c "echo \${aa:-vazio}"' 'vazio'
 espera "bookmark já carregado continua atualizável" \
     'bk aa >/dev/null; source "'"$DIR"'/bk.sh"; bk aa' "Atualizado: \$aa → $TMP/pasta"
 
