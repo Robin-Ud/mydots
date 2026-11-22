@@ -36,13 +36,16 @@ echo "isso vira notificação"
 - `fundo`: só dispara, sem esperar. Pra abrir app ou coisa demorada (`timer`).
 - `terminal`: abre num kitty, pra coisa interativa.
 
+Os comandos também viram botão no celular, pelo [Controle](~/deving/desktop/Controle)
+(aba Comandos). Lá ficam de fora os de `modo: terminal` e os que têm `# celular: nao`.
+
 Ficam de fora da lista: pastas, ocultos, `*.md` e `*_test.*`.
 
 ## Os que já vêm
 
 `telas` (= Super+Ctrl+P), `espelhar`/`estender`/`so-externo`/`so-notebook` (SetTela),
 `ip`, `cor` (conta-gotas da tela → hex copiado), `timer`, `cafe` (tela não apaga),
-`novo`, `comandos` (abre esta pasta no VS Code).
+`novo`, `comandos` (abre esta pasta no VS Code), `controle` (liga/desliga o controle pelo celular).
 
 ## Por dentro
 
