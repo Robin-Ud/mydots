@@ -1,5 +1,6 @@
 #!/bin/bash
 # Timer: "timer 10m chá" avisa daqui a 10 min (número sozinho = minutos)
+# celular: sim
 # icone: alarm
 # modo: fundo
 t=${1:-5m}; shift

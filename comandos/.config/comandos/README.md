@@ -37,7 +37,8 @@ echo "isso vira notificação"
 - `terminal`: abre num kitty, pra coisa interativa.
 
 Os comandos também viram botão no celular, pelo [Controle](~/deving/desktop/Controle)
-(aba Comandos). Lá ficam de fora os de `modo: terminal` e os que têm `# celular: nao`.
+(aba Comandos), mas só os que têm `# celular: sim` depois da descrição (e nunca os de
+`modo: terminal`).
 
 Ficam de fora da lista: pastas, ocultos, `*.md` e `*_test.*`.
 
@@ -45,7 +46,8 @@ Ficam de fora da lista: pastas, ocultos, `*.md` e `*_test.*`.
 
 `telas` (= Super+Ctrl+P), `espelhar`/`estender`/`so-externo`/`so-notebook` (SetTela),
 `ip`, `cor` (conta-gotas da tela → hex copiado), `timer`, `cafe` (tela não apaga),
-`novo`, `comandos` (abre esta pasta no VS Code), `controle` (liga/desliga o controle pelo celular).
+`novo`, `comandos` (abre esta pasta no VS Code), `controle` (liga/desliga o controle pelo celular),
+`suspender`.
 
 ## Por dentro
 
