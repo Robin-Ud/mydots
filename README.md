@@ -192,4 +192,12 @@ um arquivo meu rodar como root.
   `sudo install -m644 -o root -g root sistema/viagem.rules /etc/polkit-1/rules.d/50-viagem.rules`
   `sudo systemctl daemon-reload`
 
+- `micmute-led` + `micmute-led.service`: acende o LED de mute do mic (F4 do
+  ThinkPad) quando o `Capture Switch` do ALSA desliga. O `snd_ctl_led` do kernel
+  não acompanha esse codec (SOF), então o LED nunca reagia. O serviço escuta o
+  `alsactl monitor` e escreve em `/sys/class/leds/platform::micmute`.
+  `sudo install -m755 -o root -g root sistema/micmute-led /usr/local/bin/`
+  `sudo install -m644 -o root -g root sistema/micmute-led.service /etc/systemd/system/`
+  `sudo systemctl daemon-reload && sudo systemctl enable --now micmute-led`
+
 Os caminhos absolutos (`/home/rud/...`) são da minha máquina: troque pelos seus.

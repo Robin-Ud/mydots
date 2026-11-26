@@ -1,0 +1,11 @@
+[Unit]
+Description=LED de mute do microfone segue o mute do ALSA
+After=sound.target
+
+[Service]
+ExecStart=/usr/local/bin/micmute-led
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

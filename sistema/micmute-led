@@ -1,0 +1,35 @@
+#!/bin/bash
+# micmute-led: acende o LED de mute do mic (tecla F4 do ThinkPad) quando o
+# Capture Switch do ALSA está desligado. O snd_ctl_led não acompanha esse codec
+# (SOF + jack), então o LED nunca reagia ao mute.
+#
+# Uso: micmute-led          fica rodando, acompanhando o ALSA (é o que o serviço faz)
+#      micmute-led --once   atualiza o LED uma vez e sai
+
+LED=${MICMUTE_LED:-/sys/class/leds/platform::micmute}
+CARD=${MICMUTE_CARD:-0}
+
+atualiza() {
+    local v
+    v=$(amixer -c "$CARD" cget name='Capture Switch' 2>/dev/null | sed -n 's/^ *: values=//p')
+    case $v in
+        off*) echo 1 > "$LED/brightness" ;;
+        on*)  echo 0 > "$LED/brightness" ;;
+    esac
+}
+
+if [ "${1:-}" = --once ]; then
+    atualiza
+    exit 0
+fi
+
+# Sem isso o trigger audio-micmute do kernel pode sobrescrever o que escrevo aqui.
+echo none > "$LED/trigger" 2>/dev/null
+atualiza
+
+# stdbuf: sem linha-a-linha o alsactl só despeja o evento quando o buffer enche.
+stdbuf -oL alsactl monitor "hw:$CARD" | while read -r linha; do
+    case $linha in
+        *'Capture Switch'*) atualiza ;;
+    esac
+done
