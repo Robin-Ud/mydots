@@ -273,6 +273,7 @@ binds {
     Mod+F hotkey-overlay-title="Tela cheia" { fullscreen-window; }
     Mod+M hotkey-overlay-title="Maximizar coluna" { maximize-column; }
     Mod+Shift+Space hotkey-overlay-title="Janela flutuante" { toggle-window-floating; }
+    Mod+Y hotkey-overlay-title="Fixar janela flutuante em todos os workspaces (pin)" { spawn "/home/rud/.config/niri/pin.py" "toggle"; }
     // Scratchpad (era special:magic no Hyprland): Super+S mostra/esconde, Super+Shift+S manda pra lá
     Mod+S hotkey-overlay-title="Scratchpad: entrar / sair" { spawn "/home/rud/.config/niri/scratch.py" "toggle"; }
     Mod+Shift+S hotkey-overlay-title="Scratchpad: mandar janela (de dentro, devolve)" { spawn "/home/rud/.config/niri/scratch.py" "send"; }
