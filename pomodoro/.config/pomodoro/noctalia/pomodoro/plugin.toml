@@ -1,0 +1,26 @@
+# Pomodoro na noctalia: relógio na barra e tile na área de trabalho.
+# O timer é o `pomodoro bg` (~/deving/desktop/Pomodoro); aqui só se lê `pomodoro status --json`
+# a cada segundo e se manda `pomodoro pausa|pula|para|bg`.
+
+id = "matheus/pomodoro"
+name = "Pomodoro"
+version = "0.1.0"
+plugin_api = 39
+author = "matheus"
+license = "MIT"
+dependencies = []
+tags = ["productivity"]
+icon = "clock"
+description = "Mostra e controla o pomodoro (sessão em segundo plano) na barra e na área de trabalho."
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"
+
+[[desktop_widget]]
+id = "tile"
+entry = "tile.luau"
