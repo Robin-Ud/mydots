@@ -3,7 +3,7 @@
 
 import unittest
 
-from pin import apply_event, plan_moves
+from pin import apply_event, plan_moves, prune
 
 
 def ws(wid, idx, output="eDP-1"):
@@ -35,6 +35,14 @@ class PlanMoves(unittest.TestCase):
     def test_so_as_fixadas(self):
         self.windows[8] = win(8, 1)
         self.assertEqual([m[0] for m in plan_moves({7}, self.windows, self.workspaces, 2, None)], [7])
+
+
+class Prune(unittest.TestCase):
+    def test_espelho_vazio_nao_apaga(self):
+        self.assertEqual(prune({7}, {}), {7})
+
+    def test_tira_fechadas(self):
+        self.assertEqual(prune({7, 8}, {7: win(7, 1)}), {7})
 
 
 class ApplyEvent(unittest.TestCase):

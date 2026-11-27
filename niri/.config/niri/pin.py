@@ -47,6 +47,12 @@ def plan_moves(pinned: set[int], windows: dict[int, dict], workspaces: dict[int,
     return moves
 
 
+def prune(pinned: set[int], windows: dict[int, dict]) -> set[int]:
+    """Tira os ids de janelas que fecharam. Espelho ainda vazio (daemon recém-subido,
+    WindowsChanged não chegou) não prova nada: mantém tudo."""
+    return pinned & set(windows) if windows else pinned
+
+
 def apply_event(windows: dict[int, dict], workspaces: dict[int, dict], event: dict) -> int | None:
     """Atualiza o espelho do niri. Devolve o id do workspace se foi um WorkspaceActivated."""
     if "WindowsChanged" in event:
@@ -106,8 +112,9 @@ def daemon() -> int:
         except json.JSONDecodeError:
             continue
         activated = apply_event(windows, workspaces, event)
-        pinned = pinned_ids() & set(windows)
-        if pinned != pinned_ids():
+        current = pinned_ids()
+        pinned = prune(current, windows)
+        if pinned != current:
             save_ids(pinned)
         if not pinned and windows:
             proc.terminate()
