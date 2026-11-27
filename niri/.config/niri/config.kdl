@@ -161,10 +161,10 @@ window-rule {
     open-fullscreen false
 }
 
-// Opacidade: janelas inativas ficam com 80% para destacar a ativa
+// Opacidade: janelas inativas ficam com 92% para destacar a ativa
 window-rule {
     match is-active=false
-    opacity 0.8
+    opacity 0.92
 }
 
 // Exceções sempre opacas (vêm depois, então sobrescrevem a regra acima)
