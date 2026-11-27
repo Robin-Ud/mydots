@@ -119,6 +119,7 @@ environment {
 // Barra, notificações, wallpaper, lock; o --daemon só volta com ela pronta pro mywpp
 spawn-sh-at-startup "noctalia --daemon && mywpp boot"
 spawn-at-startup "/home/rud/.config/niri/solo.py"    // Janela sozinha ocupa a tela toda
+spawn-at-startup "/home/rud/.config/niri/relogio.py" // Esconde a barra mínima (hora/bateria) em vídeo
 spawn-at-startup "/home/rud/deving/desktop/SetTela/settela.sh" "--vigiar"  // Reaplica a config lembrada de monitores no hotplug
 spawn-at-startup "kitty" "-e" "att_diaria.sh"         // Janela de atualização diária do sistema
 spawn-sh-at-startup "wpctl set-mute @DEFAULT_AUDIO_SINK@ 1"  // Liga mutado (sala de aula)

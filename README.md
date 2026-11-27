@@ -61,6 +61,10 @@ git clone https://github.com/Robin-Ud/mydots ~/.mydots
 - **Sem master:** o niri só tem colunas. `swap.py` troca com a coluna do lado
   levando a largura junto com o lado, `solo.py` deixa janela sozinha em 100%,
   `scratch.py` é o scratchpad.
+- **Barra mínima:** a noctalia tem a barra principal (inteligente, esconde sozinha)
+  e a `relogio` (só hora e bateria, na camada overlay, aparece até em tela cheia).
+  `relogio.py` esconde a `relogio` quando a janela ativa é vídeo (YouTube, Meet,
+  PiP...), por monitor. O ajuste de largura do HDMI está em `[bar.relogio.monitor.*]`.
 - **Cola de atalhos:** Super+/ (o essencial) e Super+Shift+/ (tudo, com busca e
   clique pra rodar), montada dos `hotkey-overlay-title` pelo `cola.py`. O botão
   Socorro abre o Claude Code de guia pra visitas (`socorro.md`).

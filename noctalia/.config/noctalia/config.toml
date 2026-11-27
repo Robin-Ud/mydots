@@ -1,13 +1,13 @@
 config_version = 16
 
 [bar.default]
+center = []
 end = [
     "clipboard",
     "bluetooth",
     "network",
     "volume",
     "brightness",
-    "battery",
     "matheus/argos:widget",
     "control-center",
     "session"
@@ -22,7 +22,7 @@ background_opacity = 0.6
 center = [ "clock", "battery" ]
 start = []
 end = []
-layer = "top"
+layer = "overlay"
 margin_ends = 709
 position = "top"
 reserve_space = false
