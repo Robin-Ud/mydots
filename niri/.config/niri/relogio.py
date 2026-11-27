@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""relogio — esconde a barra mínima (hora + bateria) quando a janela ativa é vídeo.
+"""relogio — esconde a barra mínima (hora + bateria) em vídeo em tela cheia.
 
 A barra `relogio` da noctalia fica na camada overlay, então aparece até sobre
-janela em tela cheia. Em vídeo ela só atrapalha: este script escuta o
-event-stream do niri e dá `bar-hide`/`bar-show` por monitor, olhando a janela
-ativa do workspace ativo de cada um.
+janela em tela cheia. Ela só some quando as DUAS coisas valem na janela ativa:
+está em tela cheia (Mod+F, ou a tela cheia do próprio site, que o niri vê como
+a janela inteira em fullscreen) E é uma das janelas de vídeo abaixo. Tela cheia
+de qualquer outra coisa mantém a barra. Dá `bar-hide`/`bar-show` por monitor,
+escutando o event-stream do niri.
 
-A lista de "vídeo" é a das exceções sempre opacas do config.kdl, SEM o kitty
-e o rud.cola (que estão lá por outro motivo). Mudou lá, muda aqui.
+O niri 26.04 não expõe "is_fullscreen" na IPC, então a tela cheia é detectada
+pelo tamanho: janela ativa do tamanho lógico do monitor.
+
+A lista de vídeo é a das exceções sempre opacas do config.kdl, SEM o kitty e o
+rud.cola (que estão lá por outro motivo). Mudou lá, muda aqui.
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ import re
 import subprocess
 
 BARRA = "relogio"
+TOLERANCIA = 2  # px; o tamanho lógico pode vir arredondado
 VIDEO = [
     ("title", r"YouTube"),
     ("title", r"Paramount"),
@@ -33,12 +39,22 @@ def eh_video(win: dict | None) -> bool:
     return any(re.search(pad, win.get(campo) or "") for campo, pad in VIDEO)
 
 
-def decide(workspaces: dict[int, dict], windows: dict[int, dict]) -> dict[str, bool]:
+def em_tela_cheia(win: dict | None, tela: dict | None) -> bool:
+    size = ((win or {}).get("layout") or {}).get("window_size")
+    if not size or not tela:
+        return False
+    return (abs(size[0] - tela["width"]) <= TOLERANCIA
+            and abs(size[1] - tela["height"]) <= TOLERANCIA)
+
+
+def decide(workspaces: dict[int, dict], windows: dict[int, dict],
+           telas: dict[str, dict]) -> dict[str, bool]:
     """{monitor: barra visível?}, pela janela ativa do workspace ativo de cada um."""
     out: dict[str, bool] = {}
     for ws in workspaces.values():
         if ws.get("output") and ws.get("is_active"):
-            out[ws["output"]] = not eh_video(windows.get(ws.get("active_window_id")))
+            win = windows.get(ws.get("active_window_id"))
+            out[ws["output"]] = not (eh_video(win) and em_tela_cheia(win, telas.get(ws["output"])))
     return out
 
 
@@ -64,6 +80,10 @@ def apply_event(workspaces: dict, windows: dict, ev: dict) -> None:
     elif "WindowOpenedOrChanged" in ev:
         w = ev["WindowOpenedOrChanged"]["window"]
         windows[w["id"]] = w
+    elif "WindowLayoutsChanged" in ev:
+        for wid, layout in ev["WindowLayoutsChanged"]["changes"]:
+            if wid in windows:
+                windows[wid]["layout"] = layout
     elif "WindowClosed" in ev:
         windows.pop(ev["WindowClosed"]["id"], None)
 
@@ -73,18 +93,30 @@ def aplicar(monitor: str, visivel: bool) -> None:
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
+def telas_logicas() -> dict[str, dict]:
+    r = subprocess.run(["niri", "msg", "-j", "outputs"], capture_output=True, text=True)
+    try:
+        return {nome: o["logical"] for nome, o in json.loads(r.stdout).items() if o.get("logical")}
+    except (ValueError, KeyError):
+        return {}
+
+
 def main() -> None:
     proc = subprocess.Popen(["niri", "msg", "-j", "event-stream"],
                             stdout=subprocess.PIPE, text=True)
     workspaces: dict[int, dict] = {}
     windows: dict[int, dict] = {}
     atual: dict[str, bool] = {}
+    telas = telas_logicas()
     for linha in proc.stdout:
         try:
-            apply_event(workspaces, windows, json.loads(linha))
+            ev = json.loads(linha)
+            apply_event(workspaces, windows, ev)
+            if "WorkspacesChanged" in ev:
+                telas = telas_logicas()
         except (ValueError, KeyError):
             continue
-        for mon, visivel in decide(workspaces, windows).items():
+        for mon, visivel in decide(workspaces, windows, telas).items():
             if atual.get(mon) != visivel:
                 atual[mon] = visivel
                 aplicar(mon, visivel)
