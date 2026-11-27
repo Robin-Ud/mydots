@@ -17,6 +17,22 @@ start = [ "launcher", "workspaces", "media" ]
 thickness = 45
 widget_spacing = 20
 
+[bar.relogio]
+background_opacity = 0.6
+center = [ "clock", "battery" ]
+start = []
+end = []
+layer = "top"
+margin_ends = 709
+position = "top"
+reserve_space = false
+smart_auto_hide = false
+scale = 0.75
+thickness = 18
+
+    [bar.relogio.monitor.HDMI-A-1]
+    margin_ends = 901
+
 [calendar]
 enabled = true
 
