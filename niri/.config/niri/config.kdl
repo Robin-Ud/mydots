@@ -274,6 +274,8 @@ binds {
     Mod+M hotkey-overlay-title="Maximizar coluna" { maximize-column; }
     Mod+Shift+Space hotkey-overlay-title="Janela flutuante" { toggle-window-floating; }
     Mod+Y hotkey-overlay-title="Fixar janela flutuante em todos os workspaces (pin)" { spawn "/home/rud/.config/niri/pin.py" "toggle"; }
+    Mod+Shift+Y hotkey-overlay-title="Pin: devolver a janela fixada ao layout (sem precisar focar)" { spawn "/home/rud/.config/niri/pin.py" "devolver"; }
+    Mod+Ctrl+Y hotkey-overlay-title="Pin: focar a janela fixada" { spawn "/home/rud/.config/niri/pin.py" "foco"; }
     // Scratchpad (era special:magic no Hyprland): Super+S mostra/esconde, Super+Shift+S manda pra lá
     Mod+S hotkey-overlay-title="Scratchpad: entrar / sair" { spawn "/home/rud/.config/niri/scratch.py" "toggle"; }
     Mod+Shift+S hotkey-overlay-title="Scratchpad: mandar janela (de dentro, devolve)" { spawn "/home/rud/.config/niri/scratch.py" "send"; }
@@ -294,6 +296,8 @@ binds {
     Mod+Period hotkey-overlay-title="Empilhar / desempilhar com a coluna da direita" { consume-or-expel-window-right; }
     Mod+Minus hotkey-overlay-title="Coluna mais estreita" { set-column-width "-5%"; }
     Mod+Equal hotkey-overlay-title="Coluna mais larga" { set-column-width "+5%"; }
+    Mod+Shift+Minus hotkey-overlay-title="Janela mais baixa (flutuante)" { set-window-height "-5%"; }
+    Mod+Shift+Equal hotkey-overlay-title="Janela mais alta (flutuante)" { set-window-height "+5%"; }
     Mod+R hotkey-overlay-title="Janela: próxima largura predefinida (⅓ ½ ⅔)" { switch-preset-column-width; }
     Mod+C hotkey-overlay-title="Centralizar janela (flutuante ou coluna)" { center-window; }
     // Volta pro tamanho de quando abriu: coluna em ½ e altura automática; flutuante em ½×⅔, centralizada

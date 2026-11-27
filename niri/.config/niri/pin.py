@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """pin — janela flutuante fixada em todos os workspaces, igual ao `pin` do Hyprland.
 
-Uso: pin.py toggle  (bind Super+Y)
+Uso: pin.py toggle|devolver|foco  (binds Super+Y / Super+Shift+Y / Super+Ctrl+Y)
+
+toggle fixa/solta a janela focada. A janela fixada chega nos outros workspaces SEM
+foco (o foco fica no que você estava usando), então: foco foca a fixada do
+workspace atual (pra redimensionar, soltar) e devolver solta ela e a põe de volta
+no layout em colunas, sem precisar focar antes.
 
 O niri não tem janela fixa: toda janela pertence a um workspace. Então o toggle
 marca a janela focada (flutuante, se ainda não for) e sobe um daemon que escuta o
@@ -141,10 +146,46 @@ def toggle() -> int:
     return 0
 
 
+def pinned_here() -> list[int]:
+    """Ids fixados que estão no workspace focado (ou todos, se nenhum estiver aqui)."""
+    cur = next((w["id"] for w in json.loads(niri("-j", "workspaces") or "[]") if w["is_focused"]), None)
+    wins = {w["id"]: w for w in json.loads(niri("-j", "windows") or "[]")}
+    ids = [i for i in pinned_ids() if i in wins]
+    here = [i for i in ids if wins[i]["workspace_id"] == cur]
+    return here or ids
+
+
+def foco() -> int:
+    ids = pinned_here()
+    if not ids:
+        return 1
+    niri("action", "focus-window", "--id", str(ids[0]))
+    return 0
+
+
+def devolver() -> int:
+    ids = pinned_here()
+    if not ids:
+        subprocess.run(["notify-send", "-t", "1500", "Pin", "Nenhuma janela fixada"], capture_output=True)
+        return 1
+    wins = {w["id"]: w for w in json.loads(niri("-j", "windows") or "[]")}
+    save_ids(pinned_ids() - set(ids))
+    for wid in ids:
+        if wins[wid].get("is_floating"):
+            niri("action", "toggle-window-floating", "--id", str(wid))
+        niri("action", "focus-window", "--id", str(wid))
+    subprocess.run(["notify-send", "-t", "1500", "Pin", "Janela devolvida ao layout"], capture_output=True)
+    return 0
+
+
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "toggle":
         return toggle()
+    if cmd == "devolver":
+        return devolver()
+    if cmd == "foco":
+        return foco()
     if cmd == "daemon":
         return daemon()
     print(__doc__)
