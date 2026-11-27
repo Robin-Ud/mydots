@@ -7,10 +7,15 @@
 #      aba -s A [B]      troca as abas A e B de lugar (sem B: A com a atual)
 #      aba N NOME...     renomeia a aba N (o número que aparece na barra)
 #      aba [N]           volta ao título automático
-#      aba -- NOME...    NOME começa com número (ex.: aba -- 2026 notas)
+#      aba -- NOME...    NOME começa com número ou com - (ex.: aba -- 2026 notas)
+#      aba -h            esta ajuda
 # Atalho equivalente (com prompt): Super+Shift+R. Ver niri/aba.py.
 # Dentro do tmux (modo viagem) faz o mesmo com as janelas do tmux.
 set -euo pipefail
+
+case "${1:-}" in -h|--help)
+    sed -n '2,/^set -euo/{/^set -euo/!s/^# \{0,1\}//p}' "$0"; exit ;;
+esac
 
 # tmux: as abas são as janelas da sessão, numeradas como na barra (base-index
 # 1). Vem antes do kitty porque o tmux aberto dentro do kitty herda o

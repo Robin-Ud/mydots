@@ -61,6 +61,13 @@ aba -s 1 2 >/dev/null
 confere "-s A B" "dois tres um" "$(nomes)"
 aba -s x 2>/dev/null; confere "-s com não-número falha" 1 $?
 
+monta; antes=$(nomes)
+confere "-h imprime o uso" 1 "$(aba -h | grep -c '^Uso:')"
+confere "--help sai 0" 0 "$(aba --help >/dev/null; echo $?)"
+confere "-h não renomeia nada" "$antes" "$(nomes)"
+confere "-h fora do tmux e do kitty também ajuda" 0 "$(KITTY_WINDOW_ID= TMUX= "$ABA" -h >/dev/null; echo $?)"
+aba -- -h; confere "-- -h renomeia para -h" "-h dois tres" "$(nomes)"
+
 monta; KITTY_WINDOW_ID= TMUX= "$ABA" x 2>/dev/null
 confere "fora do tmux e do kitty falha" 1 $?
 
