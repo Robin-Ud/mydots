@@ -1,5 +1,5 @@
 [Default Applications]
-application/pdf=com.github.xournalpp.xournalpp.desktop
+application/pdf=leitor.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 x-scheme-handler/cpdm=CPDimensions-Multi.desktop
 inode/directory=org.kde.dolphin.desktop
