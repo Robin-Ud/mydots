@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""relogio — esconde a barra mínima (hora + bateria) em vídeo em tela cheia.
+"""relogio — põe a barra mínima (hora + bateria) na camada certa, ou esconde.
 
-A barra `relogio` da noctalia fica na camada overlay, então aparece até sobre
-janela em tela cheia. Ela só some quando as DUAS coisas valem na janela ativa:
-está em tela cheia (Mod+F, ou a tela cheia do próprio site, que o niri vê como
-a janela inteira em fullscreen) E é uma das janelas de vídeo abaixo. Tela cheia
-de qualquer outra coisa mantém a barra. Dá `bar-hide`/`bar-show` por monitor,
-escutando o event-stream do niri.
+A barra `relogio` da noctalia mora na camada top: a principal (overlay, esconde
+sozinha) cobre ela inteira quando aparece. Só que a top fica ATRÁS de janela em
+tela cheia, então em tela cheia a `relogio` sobe pra overlay. Ela some quando
+as DUAS coisas valem na janela ativa: está em tela cheia (Mod+F, ou a tela
+cheia do próprio site, que o niri vê como a janela inteira em fullscreen) E é
+uma das janelas de vídeo abaixo. Dá `bar-layer-set`/`bar-show`/`bar-hide` por
+monitor, escutando o event-stream do niri.
 
 O niri 26.04 não expõe "is_fullscreen" na IPC, então a tela cheia é detectada
 pelo tamanho: janela ativa do tamanho lógico do monitor.
@@ -22,6 +23,7 @@ import re
 import subprocess
 
 BARRA = "relogio"
+OCULTA, CIMA, BAIXO = "oculta", "overlay", "top"  # estados da barra num monitor
 TOLERANCIA = 2  # px; o tamanho lógico pode vir arredondado
 VIDEO = [
     ("title", r"YouTube"),
@@ -48,13 +50,16 @@ def em_tela_cheia(win: dict | None, tela: dict | None) -> bool:
 
 
 def decide(workspaces: dict[int, dict], windows: dict[int, dict],
-           telas: dict[str, dict]) -> dict[str, bool]:
-    """{monitor: barra visível?}, pela janela ativa do workspace ativo de cada um."""
-    out: dict[str, bool] = {}
+           telas: dict[str, dict]) -> dict[str, str]:
+    """{monitor: OCULTA | CIMA | BAIXO}, pela janela ativa do workspace ativo de cada um."""
+    out: dict[str, str] = {}
     for ws in workspaces.values():
         if ws.get("output") and ws.get("is_active"):
             win = windows.get(ws.get("active_window_id"))
-            out[ws["output"]] = not (eh_video(win) and em_tela_cheia(win, telas.get(ws["output"])))
+            if not em_tela_cheia(win, telas.get(ws["output"])):
+                out[ws["output"]] = BAIXO
+            else:
+                out[ws["output"]] = OCULTA if eh_video(win) else CIMA
     return out
 
 
@@ -88,9 +93,17 @@ def apply_event(workspaces: dict, windows: dict, ev: dict) -> None:
         windows.pop(ev["WindowClosed"]["id"], None)
 
 
-def aplicar(monitor: str, visivel: bool) -> None:
-    subprocess.run(["noctalia", "msg", "bar-show" if visivel else "bar-hide", BARRA, monitor],
+def _msg(*args: str) -> None:
+    subprocess.run(["noctalia", "msg", *args],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
+def aplicar(monitor: str, estado: str) -> None:
+    if estado == OCULTA:
+        _msg("bar-hide", BARRA, monitor)
+    else:
+        _msg("bar-layer-set", estado, BARRA, monitor)
+        _msg("bar-show", BARRA, monitor)
 
 
 def telas_logicas() -> dict[str, dict]:
@@ -106,7 +119,7 @@ def main() -> None:
                             stdout=subprocess.PIPE, text=True)
     workspaces: dict[int, dict] = {}
     windows: dict[int, dict] = {}
-    atual: dict[str, bool] = {}
+    atual: dict[str, str] = {}
     telas = telas_logicas()
     for linha in proc.stdout:
         try:
@@ -116,10 +129,10 @@ def main() -> None:
                 telas = telas_logicas()
         except (ValueError, KeyError):
             continue
-        for mon, visivel in decide(workspaces, windows, telas).items():
-            if atual.get(mon) != visivel:
-                atual[mon] = visivel
-                aplicar(mon, visivel)
+        for mon, estado in decide(workspaces, windows, telas).items():
+            if atual.get(mon) != estado:
+                atual[mon] = estado
+                aplicar(mon, estado)
 
 
 if __name__ == "__main__":

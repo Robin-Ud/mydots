@@ -3,7 +3,7 @@
 
 import unittest
 
-from relogio import apply_event, decide, eh_video, em_tela_cheia
+from relogio import BAIXO, CIMA, OCULTA, apply_event, decide, eh_video, em_tela_cheia
 
 NOTE = {"width": 1536, "height": 960}
 HDMI = {"width": 1920, "height": 1080}
@@ -56,27 +56,27 @@ class Decide(unittest.TestCase):
     def test_esconde_so_no_monitor_em_tela_cheia(self):
         wss = {1: ws(1, "eDP-1", win=10), 2: ws(2, "HDMI-A-1", win=11)}
         wins = {10: win(10, (1536, 960)), 11: win(11, (900, 1000))}
-        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": False, "HDMI-A-1": True})
+        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": OCULTA, "HDMI-A-1": BAIXO})
 
-    def test_tela_cheia_de_janela_comum_mantem_a_barra(self):
+    def test_tela_cheia_de_janela_comum_sobe_pra_overlay(self):
         wss = {1: ws(1, win=10)}
         wins = {10: win(10, (1536, 960), "nota", "obsidian")}
-        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": True})
+        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": CIMA})
 
-    def test_video_fora_da_tela_cheia_mantem_a_barra(self):
+    def test_video_fora_da_tela_cheia_fica_embaixo_da_principal(self):
         wss = {1: ws(1, win=10)}
-        self.assertEqual(decide(wss, {10: win(10, (760, 940))}, TELAS), {"eDP-1": True})
+        self.assertEqual(decide(wss, {10: win(10, (760, 940))}, TELAS), {"eDP-1": BAIXO})
 
     def test_tamanho_do_note_no_hdmi_nao_conta(self):
         wss = {1: ws(1, "HDMI-A-1", win=10)}
-        self.assertEqual(decide(wss, {10: win(10, (1536, 960))}, TELAS), {"HDMI-A-1": True})
+        self.assertEqual(decide(wss, {10: win(10, (1536, 960))}, TELAS), {"HDMI-A-1": BAIXO})
 
     def test_workspace_inativo_ignorado(self):
         wss = {1: ws(1, active=False, win=10)}
         self.assertEqual(decide(wss, {10: win(10, (1536, 960))}, TELAS), {})
 
     def test_workspace_vazio_mostra(self):
-        self.assertEqual(decide({1: ws(1)}, {}, TELAS), {"eDP-1": True})
+        self.assertEqual(decide({1: ws(1)}, {}, TELAS), {"eDP-1": BAIXO})
 
 
 class Eventos(unittest.TestCase):
@@ -84,18 +84,18 @@ class Eventos(unittest.TestCase):
         wss, wins = {}, {}
         apply_event(wss, wins, {"WorkspacesChanged": {"workspaces": [ws(1, win=10)]}})
         apply_event(wss, wins, {"WindowOpenedOrChanged": {"window": win(10, (760, 940))}})
-        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": True})
+        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": BAIXO})
         apply_event(wss, wins, {"WindowLayoutsChanged": {"changes": [
             [10, {"window_size": [1536, 960]}]]}})
-        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": False})
+        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": OCULTA})
         apply_event(wss, wins, {"WindowLayoutsChanged": {"changes": [
             [10, {"window_size": [760, 940]}]]}})
-        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": True})
+        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": BAIXO})
 
     def test_janela_fechada(self):
         wss, wins = {1: ws(1, win=10)}, {10: win(10, (1536, 960))}
         apply_event(wss, wins, {"WindowClosed": {"id": 10}})
-        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": True})
+        self.assertEqual(decide(wss, wins, TELAS), {"eDP-1": BAIXO})
 
 
 if __name__ == "__main__":

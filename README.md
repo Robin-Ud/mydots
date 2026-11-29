@@ -62,9 +62,10 @@ git clone https://github.com/Robin-Ud/mydots ~/.mydots
   levando a largura junto com o lado, `solo.py` deixa janela sozinha em 100%,
   `scratch.py` é o scratchpad.
 - **Barra mínima:** a noctalia tem a barra principal (inteligente, esconde sozinha)
-  e a `relogio` (só hora e bateria, na camada overlay, aparece até em tela cheia).
-  `relogio.py` esconde a `relogio` quando a janela ativa é vídeo (YouTube, Meet,
-  PiP...) E está em tela cheia (Mod+F ou a do site), por monitor. O ajuste de largura do HDMI está em `[bar.relogio.monitor.*]`.
+  e a `relogio` (só hora e bateria, na camada top, então a principal cobre ela
+  quando aparece). `relogio.py` sobe a `relogio` pra overlay quando a janela
+  ativa está em tela cheia (Mod+F ou a do site), pra ela não sumir atrás, e
+  esconde quando essa janela é vídeo (YouTube, Meet, PiP...), por monitor. O ajuste de largura do HDMI está em `[bar.relogio.monitor.*]`.
 - **Cola de atalhos:** Super+/ (o essencial) e Super+Shift+/ (tudo, com busca e
   clique pra rodar), montada dos `hotkey-overlay-title` pelo `cola.py`. O botão
   Socorro abre o Claude Code de guia pra visitas (`socorro.md`).
