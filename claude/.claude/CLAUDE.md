@@ -22,3 +22,17 @@ ele chegou onde está.
   com `pull --ff-only`). Antes de reescrever: branch de backup.
 - Repo público: e-mail noreply do GitHub, nunca o gmail.
 - No modo tutor quem commita é ele; eu reviso a mensagem.
+
+## Delegação (projetos grandes e mecânicos)
+Vale pra refatoração, montagem em massa de cards e afins. Sessão em Opus
+(`/model opus`) orquestra; o dia a dia segue em Sonnet por padrão.
+
+- **Opus planeja, divide e revisa.** Não edita em massa nem roda testes ele mesmo.
+- Plano em **lotes independentes**: cada lote diz arquivos/cards, passos e
+  critério de pronto, para poder rodar vários em paralelo.
+- Lote com plano detalhado → subagente `executor` (Sonnet). O prompt precisa
+  ser autossuficiente: o subagente começa sem contexto.
+- Testes, scripts prontos, import no Anki, contagens → subagente `rotina`
+  (Haiku). Envio ao Anki é por script (AnkiConnect), não por julgamento.
+- Opus revisa o resultado de cada lote antes de liberar o próximo.
+- Tarefa pequena ou de uma etapa: fazer direto, sem delegar.
