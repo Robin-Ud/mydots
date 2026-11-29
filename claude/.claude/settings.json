@@ -8,8 +8,15 @@
     "claude-opus-5-5": {
       "effortLevel": "high",
       "autoCompactWindow": 400000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 400000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 400000
     }
   },
   "tui": "fullscreen",
-  "skipDangerousModePermissionPrompt": true
+  "skipDangerousModePermissionPrompt": true,
+  "switchModelsOnFlag": false
 }
