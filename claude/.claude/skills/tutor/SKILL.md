@@ -1,6 +1,6 @@
 ---
 name: tutor
-description: Tutor mode — o Matheus aprende fazendo (shell, scripts, VS Code e vi) e o Claude ensina e revisa em vez de resolver. Vigia o arquivo do exercício e revisa sozinho a cada save, com veredito curto na tela via notify-send (noctalia), sem ele precisar trocar de aba e dizer "feito". Também acompanha o xeque (puzzles de shell): sabe o puzzle e os comandos dele sem print, e comenta cada tentativa no fim. E acompanha a revisão do Anki: a cada erro manda um gancho pra lembrar, conserta card marcado com bandeira e resume a sessão no fim. Triggers "/tutor", "tutor mode", "modo tutor", "me ensina a fazer", tela colada com o prompt ♞ do xeque, "tutor no anki", "vou fazer o anki", "vou revisar o anki".
+description: Tutor mode — o Matheus aprende fazendo (shell, scripts, VS Code e vi) e o Claude ensina e revisa em vez de resolver. Vigia o arquivo do exercício e revisa sozinho a cada save, com veredito curto na tela via notify-send (noctalia), sem ele precisar trocar de aba e dizer "feito". Também acompanha o dojo (puzzles de shell, latex…): sabe o puzzle e os comandos dele sem print, e comenta cada tentativa no fim. E acompanha a revisão do Anki: a cada erro manda um gancho pra lembrar, conserta card marcado com bandeira e resume a sessão no fim. Triggers "/tutor", "tutor mode", "modo tutor", "me ensina a fazer", tela colada com o prompt 🐚 do dojo shell (ou de outra cultura do dojo), "tutor no anki", "vou fazer o anki", "vou revisar o anki".
 ---
 
 # Tutor mode
@@ -73,11 +73,14 @@ de novo.
 Avise isso uma vez ao armar o vigia: "salvou = eu reviso; `# ?` no arquivo = pergunta"
 (no LaTeX, `% ?`).
 
-## Acompanhando o xeque
+## Acompanhando o dojo shell
 
-`~/deving/estudos/xeque` (leia o CLAUDE.md de lá). O estado dele fica em
-`pessoal/` (symlink pro `~/.pessoal`). Quando ele estiver jogando, arme um Monitor
-com `~/.claude/skills/tutor/vigia.sh ~/deving/estudos/xeque/pessoal/` (a `/` final é
+`~/deving/estudos/dojo-shell` (leia o CLAUDE.md de lá; a cultura antes se chamava xeque).
+O `dojo` sem argumento é o menu central, com o "do dia" geral (revisão do já jogado em
+qualquer cultura). Toda cultura do dojo tem o mesmo `pessoal/atual.json` /
+`tentativas.jsonl`; o latex está em `~/deving/estudos/dojo-latex/pessoal/`. O estado do shell
+fica em `~/deving/estudos/dojo-shell/pessoal/` (symlink pro `~/.pessoal`). Quando ele estiver jogando, arme um Monitor
+com `~/.claude/skills/tutor/vigia.sh ~/deving/estudos/dojo-shell/pessoal/` (a `/` final é
 obrigatória: sem ela o inotifywait cola o nome do arquivo no do symlink; 30 min,
 re-arme); os eventos saem com o caminho real, `~/.pessoal/dados/...`. Eventos que importam:
 
@@ -90,7 +93,7 @@ re-arme); os eventos saem com o caminho real, `~/.pessoal/dados/...`. Eventos qu
 **No meio, se ele perguntar** ("como faço", "travei", tela colada): não peça
 print. Leia `$ctl/hist` (comandos até agora), `$ctl/dicas` (quantas já pediu) e
 `$ctl/dica*.txt`. A arena (`$arena`) pode ser olhada, mas nunca alterada.
-- Responda no **próximo degrau** da escada (CLAUDE.md do xeque), amarrado ao que
+- Responda no **próximo degrau** da escada (CLAUDE.md do dojo-shell), amarrado ao que
   ele tentou: viu `sed -n '-1p'` → "o sed não entende -1; procure no man como ele
   chama a última linha". Nunca a linha pronta. **Não abra `$ctl/solucao.txt`.**
 - Ajuda sobre o puzzle conta como dica, pro Elo ser honesto: antes de responder,
@@ -101,7 +104,7 @@ print. Leia `$ctl/hist` (comandos até agora), `$ctl/dicas` (quantas já pediu) 
 - Ele já achou a resposta e quer saber "o jeito elegante" com o puzzle aberto →
   peça pra responder primeiro; o jeito melhor vai no comentário do fim, de graça.
 - Na trilha não tem `man`: mande pro `cmd --help` ou pra `ficha cmd`.
-- `atual.json` existe mas a pasta `ctl` não → xeque morreu; ignore.
+- `atual.json` existe mas a pasta `ctl` não → o dojo morreu; ignore.
 
 **Fim** (última linha de `tentativas.jsonl`: `resultado`, `tentativas`, `dicas`,
 `tutor`, `resposta`, `cmds`):
@@ -113,19 +116,19 @@ print. Leia `$ctl/hist` (comandos até agora), `$ctl/dicas` (quantas já pediu) 
 - Na trilha, diga a **camada** do que ele usou quando fizer diferença (POSIX ×
   GNU × Mac): ele pediu pra aprender a fronteira. O busybox aceita uns extras GNU
   (sed -i, sort -h), então "passou" não prova que é POSIX. Fichas em fichas.md.
-- `abandonou` → **não mostre a solução** (o xeque esconde de propósito, pra ele
+- `abandonou` → **não mostre a solução** (o dojo shell esconde de propósito, pra ele
   voltar). Diga só qual conceito revisar.
 - Notifique o veredito em uma linha (tabela acima; `ok` verde, `ajuda` amarelo,
   `desistiu`/`abandonou` vermelho).
-- A cada ~5 tentativas, rode `xeque stats` e sugira o tema mais fraco.
+- A cada ~5 tentativas, rode `dojo shell stats` e sugira o tema mais fraco.
 - Trilha: o desbloqueio é 5 puzzles diferentes limpos nos últimos 7 da etapa;
-  `xeque stats` mostra quanto falta. Etapa sem conteúdo → ele vai pedir a
-  próxima leva (siga o CLAUDE.md do xeque e rode `./xeque.sh validar`).
+  `dojo shell stats` mostra quanto falta. Etapa sem conteúdo → ele vai pedir a
+  próxima leva (siga o CLAUDE.md do dojo-shell e rode `dojo shell validar`).
 
 ### Cultura latex (`dojo latex`)
 
 Agora é a cultura `dojo-latex` (em `~/deving/estudos/dojo-latex`; itens em `latex.md`, fichas em
-`fichas_latex.md`, histórico em `dojo-latex/pessoal/`), não mais uma trilha do xeque. O
+`fichas_latex.md`, histórico em `dojo-latex/pessoal/`), não mais uma trilha do shell (antes xeque). O
 `atual.json` fica em `~/.local/state/dojo/` e o `tentativas.jsonl` no `pessoal/` da cultura.
 `modo` começando com `latex` (`latex` ou `latex-licao`): o trabalho é **no arquivo**, não no shell. O `$ctl/hist` só mostra
 `compilar`, `ver`, `pronto`. Então, ao ver o `atual.json` de um item latex, arme um
@@ -147,8 +150,8 @@ sem o filtro cada um viraria evento):
   com o `> solucao:` do item, e diga de onde veio o que ele usou: núcleo, classe ou pacote
   (o "POSIX × GNU" do LaTeX, nas fichas). Desbloqueio da trilha latex: 4 limpos nos últimos 6 (comando `dojo latex`).
 
-Nunca rode `xeque`/`xeque.sh puzzle` na pasta real: grava no pessoal/
-dele. Pra testar, use `./xeque_test.sh`.
+Nunca rode `dojo shell` (puzzle) na pasta real: grava no pessoal/
+dele. Pra testar, use `./teste.sh` (no dojo-shell).
 
 ## Acompanhando o Anki
 
