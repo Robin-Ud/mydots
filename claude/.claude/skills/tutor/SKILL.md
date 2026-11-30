@@ -122,10 +122,12 @@ print. Leia `$ctl/hist` (comandos até agora), `$ctl/dicas` (quantas já pediu) 
   `xeque stats` mostra quanto falta. Etapa sem conteúdo → ele vai pedir a
   próxima leva (siga o CLAUDE.md do xeque e rode `./xeque.sh validar`).
 
-### Trilha latex do xeque
+### Cultura latex (`dojo latex`)
 
-`modo` começando com `latex` (`latex` ou `latex-licao`; itens em `latex.md`, fichas em
-`fichas_latex.md`): o trabalho é **no arquivo**, não no shell. O `$ctl/hist` só mostra
+Agora é a cultura `dojo-latex` (em `~/deving/estudos/dojo-latex`; itens em `latex.md`, fichas em
+`fichas_latex.md`, histórico em `dojo-latex/pessoal/`), não mais uma trilha do xeque. O
+`atual.json` fica em `~/.local/state/dojo/` e o `tentativas.jsonl` no `pessoal/` da cultura.
+`modo` começando com `latex` (`latex` ou `latex-licao`): o trabalho é **no arquivo**, não no shell. O `$ctl/hist` só mostra
 `compilar`, `ver`, `pronto`. Então, ao ver o `atual.json` de um item latex, arme um
 **2º Monitor** na arena, só com os `.tex` (cada `compilar` fecha .aux/.log/.pdf, e
 sem o filtro cada um viraria evento):
@@ -143,7 +145,7 @@ sem o filtro cada um viraria evento):
   testar uma ideia, copie o .tex pro scratchpad e compile lá.
 - No fim, compare o .tex final (a arena some no fim; guarde o snapshot do último save)
   com o `> solucao:` do item, e diga de onde veio o que ele usou: núcleo, classe ou pacote
-  (o "POSIX × GNU" do LaTeX, nas fichas). Desbloqueio da trilha latex: 4 limpos nos últimos 6.
+  (o "POSIX × GNU" do LaTeX, nas fichas). Desbloqueio da trilha latex: 4 limpos nos últimos 6 (comando `dojo latex`).
 
 Nunca rode `xeque`/`xeque.sh puzzle` na pasta real: grava no pessoal/
 dele. Pra testar, use `./xeque_test.sh`.
