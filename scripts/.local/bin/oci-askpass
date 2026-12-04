@@ -1,0 +1,6 @@
+#!/bin/sh
+# oci-askpass — entrega ao ssh-add a senha da ~/.ssh/oci_ed25519.
+# A senha mora em /root/.oci_ed25519.senha (root, 600); só sai com o sudo já
+# validado no terminal (sudo -n não pergunta nada, falha se não estiver).
+# Usado pelo att_diaria.sh no boot: SSH_ASKPASS=oci-askpass SSH_ASKPASS_REQUIRE=force.
+exec sudo -n cat /root/.oci_ed25519.senha

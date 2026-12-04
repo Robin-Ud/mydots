@@ -14,6 +14,25 @@ cmatrix -ba -s
 
 clear
 
+# Chave da VM (oci) no agente, uma vez por boot: sem ela o que roda sozinho
+# por ssh oci (painel da barra, sync pra VM) falha até alguém digitar a
+# senha. Fica antes do "já atualizou hoje" porque o agente zera a cada boot,
+# não a cada dia.
+# A senha sai de /root/.oci_ed25519.senha pelo oci-askpass; o sudo -v daqui
+# também serve pro dnf logo abaixo.
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+CHAVE_OCI="$HOME/.ssh/oci_ed25519"
+if [ -f "$CHAVE_OCI" ] && ! ssh-add -T "$CHAVE_OCI.pub" &>/dev/null; then
+    echo "🔑 Destravando a chave da VM (sudo)..."
+    if sudo -v && SSH_ASKPASS=oci-askpass SSH_ASKPASS_REQUIRE=force \
+            ssh-add "$CHAVE_OCI" </dev/null 2>/dev/null; then
+        echo "✅ Chave da VM no agente."
+    else
+        echo "❌ Não destravou a chave da VM. Na mão: ssh oci true"
+        read -p "Enter para continuar..."
+    fi
+fi
+
 # Verifica se já atualizou hoje (evita atualizar duas vezes no mesmo dia)
 ARQUIVO_CONTROLE="$HOME/.cache/last_upd"
 if [ "$(cat "$ARQUIVO_CONTROLE" 2>/dev/null)" == "$(date +%F)" ]; then

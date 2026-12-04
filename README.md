@@ -133,6 +133,11 @@ git checkout morto -- nvim hypr   # traz de volta só o que quiser
 ## Scripts (`scripts/.local/bin`)
 
 - `att_diaria.sh`: atualiza o sistema (dnf) no boot, no máximo uma vez por dia.
+  Antes disso, a cada boot, põe a `~/.ssh/oci_ed25519` no ssh-agent com o mesmo
+  sudo: a senha da chave sai de `/root/.oci_ed25519.senha` pelo `oci-askpass`.
+  Criar o arquivo uma vez:
+  `sudo bash -c 'umask 077; read -rsp "senha da chave: " s; printf %s "$s" > /root/.oci_ed25519.senha'`
+- `oci-askpass`: o `SSH_ASKPASS` do item acima (`sudo -n cat` no arquivo da senha).
 - `tcd`: compila e roda (C, Python, shell) pelo nome do arquivo.
 - `kitty-atalhos [filtro]`: os atalhos do kitty (padrão + `kitty.conf`), o `-h` que ele não tem.
 - `aba [N] NOME`: renomeia a aba do kitty onde você está, ou a aba N (o número da
