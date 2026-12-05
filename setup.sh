@@ -109,6 +109,14 @@ repos() {
         run mkdir -p "$(dirname "$dest")"
         run git clone "https://github.com/$GH_USER/$nome" "$dest" || avisa "clone de $nome falhou"
     done < <(gh repo list "$GH_USER" --limit 300 --source --json name -q '.[].name')
+    # dados do dojo etc.: viram links dentro de cada projeto (as pastas já existem agora)
+    if [ -d "$PAINEL/dados" ]; then
+        if stow -d "$PAINEL" -t "$HOME" -n dados 2>/dev/null; then
+            run stow -d "$PAINEL" -t "$HOME" dados
+        else
+            avisa "stow dados (.pessoal): conflito, veja 'stow -d ~/.pessoal -t ~ -n -v dados'"
+        fi
+    fi
 }
 
 main() {
