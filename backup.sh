@@ -43,7 +43,7 @@ lista() {
 segredos() {
     local itens
     mapfile -t itens < <(existentes .ssh .gnupg .config/rbw .local/share/senha .local/share/secrets \
-        .var/app/net.ankiweb.Anki/data/Anki2/addons21)
+        .var/app/net.ankiweb.Anki/data/Anki2/addons21 .pre-backup)
     [ -e "$OUT/apps-instalados.txt" ] || lista
     rm -f "$OUT/backup.zip"
     # -e pede a senha; chaves ssh/gpg não vão abertas pro Drive. Sockets do ssh ficam de fora.

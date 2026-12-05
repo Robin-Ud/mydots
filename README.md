@@ -55,7 +55,8 @@ segredos (`.ssh` 700/600), dá stow nos pacotes que valem no COSMIC (`niri`,
 ficam de fora), faz `gh auth login` e clona os repos da conta. A pasta de cada repo
 vem do `repos.tsv` do repo privado `pessoal` (nome → pasta; este repo é público,
 então a lista não mora aqui); sem a linha, vai pra `~/deving/<nome>`. Teste:
-`bash setup_test.sh`. Antes de formatar, `backup.sh tudo` gera em `~/backup/` o `backup.zip`
+`bash setup_test.sh`. Antes de formatar, `pre-formatar.sh` conduz os passos que pedem sudo ou senha
+(Enter faz, espaço pula, q sai) e `backup.sh tudo` gera em `~/backup/` o `backup.zip`
 (chaves ssh/gpg, add-ons do Anki, lista de apps; com senha), o `etc.zip` e o
 `videosdrone.zip`; o resto vai pelo GitHub. Scripts como `att_diaria.sh` ainda chamam `dnf`; adaptar
 pro apt quando precisar.
