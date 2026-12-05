@@ -34,5 +34,16 @@ Vale pra refatoração, montagem em massa de cards e afins. Sessão em Opus
   ser autossuficiente: o subagente começa sem contexto.
 - Testes, scripts prontos, import no Anki, contagens → subagente `rotina`
   (Haiku). Envio ao Anki é por script (AnkiConnect), não por julgamento.
-- Opus revisa o resultado de cada lote antes de liberar o próximo.
+- Opus revisa o resultado de cada lote antes de liberar o próximo, pelo
+  **relatório + `diff --stat`** do executor, sem abrir os arquivos inteiros.
 - Tarefa pequena ou de uma etapa: fazer direto, sem delegar.
+
+### Custo de token (o que pesa é o contexto do Opus, não os subagentes)
+Cada turno relê a conversa inteira do cache. Em 12-05 o orquestrador Opus deu
+94% do custo (26 M tokens de cache lidos em 18 h de sessão); os subagentes, ~10%.
+- **Sessão do Opus curta**: projeto fechado → lembrar ele de `/clear`. Não
+  emendar outro assunto na mesma sessão.
+- **Pausa longa** (> 1 h) **mata o cache** e regrava tudo: antes de parar,
+  sugerir `/compact` ou `/clear`.
+- **Poucas sessões abertas ao mesmo tempo**: chegaram a 8. Paralelismo é por
+  subagente dentro de uma sessão, não por janela.
