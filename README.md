@@ -35,8 +35,28 @@ só um link para cá.
 | `wireplumber` | som do note: o perfil da placa segue o jack (com fone → `Headphones`, sem fone → `Speaker`; script Lua em `.local/share/wireplumber`); as saídas HDMI 2 e 3 (áudio do DisplayPort pela USB-C) ficam escondidas |
 | `comandos` | "KRunner" do Super+Espaço: scripts de `~/.config/comandos` viram itens do launcher, mais busca de arquivos com o `fd` (plugin da noctalia; ver o README de lá) |
 | `claude` | config, comandos e skills do Claude Code |
-| `git` | modelo da mensagem de commit (`commit-template`, a cola do Conventional Commits). Ligar: `git config --global commit.template ~/.config/git/commit-template` |
+| `git` | `config`, `ignore` e o modelo da mensagem de commit (`commit-template`, a cola do Conventional Commits) |
+| `profile` | `~/.bash_profile` e `~/.profile` (carregam o `.bashrc` e o cargo) |
 | `sistema` | **não é pacote do stow**: arquivos de fora da home, instalados com `sudo install` (abaixo) |
+
+## Pop!_OS (COSMIC)
+
+Base mínima, sem instalar app (apps entram conforme a necessidade):
+
+```bash
+git clone https://github.com/Robin-Ud/mydots ~/.mydots
+~/.mydots/setup.sh --dry-run                 # mostra o que vai fazer
+~/.mydots/setup.sh --backup ~/backup.zip     # o --backup é opcional
+```
+
+Instala só `stow git curl gh unzip`, cria as pastas da home, restaura o zip dos
+segredos (`.ssh` 700/600), dá stow nos pacotes que valem no COSMIC (`niri`,
+`noctalia`, `rofi`, `wireplumber`, `comandos`, `pomodoro`, `mimeapps` e `sistema`
+ficam de fora), faz `gh auth login` e clona os repos da conta. A pasta de cada repo
+vem do `repos.tsv` do repo privado `pessoal` (nome → pasta; este repo é público,
+então a lista não mora aqui); sem a linha, vai pra `~/deving/<nome>`. Teste:
+`bash setup_test.sh`. Scripts como `att_diaria.sh` ainda chamam `dnf`; adaptar
+pro apt quando precisar.
 
 ## niri
 

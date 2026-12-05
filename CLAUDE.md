@@ -15,10 +15,10 @@ Dotfiles do Matheus, um pacote do GNU Stow por programa (ver README). Público
 - Público: nada de dado pessoal (nome de repo privado, nº USP, senha). O Claude
   Code grava um bloco `autoMode` no `claude/.claude/settings.json` que cita os repos
   privados: o filtro `.gitfiltros/sem_automode.py` (via `.gitattributes`) tira ele no
-  commit. Cada clone precisa ativar uma vez (o `SetNiri.sh` faz):
+  commit. Cada clone precisa ativar uma vez (o `SetNiri.sh` e o `setup.sh` fazem):
   `git config filter.sem-automode.clean 'python3 .gitfiltros/sem_automode.py'`.
   Se o settings.json aparecer modificado sem você ter mexido: confira com
   `git config filter.sem-automode.clean` e rode `git add` nele (o filtro limpa).
-- Testes: `python3 <script>_test.py` em `niri/.config/niri` e em `.gitfiltros`, `bash SetNiri_test.sh`,
+- Testes: `python3 <script>_test.py` em `niri/.config/niri` e em `.gitfiltros`, `bash SetNiri_test.sh`, `bash setup_test.sh`,
   `bash comandos/.config/comandos/comandos_test.sh`, `bash bk/.config/bk/bk_test.sh`; config do niri com
   `niri validate -c niri/.config/niri/config.kdl`.
